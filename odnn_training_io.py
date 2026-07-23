@@ -156,6 +156,11 @@ def train_multiwl_staged(
     scheduler_gamma: float = 0.99,
     stage_ratios: Optional[List[float]] = None,
     verbose: bool = True,
+    pass_index: int = 1,
+    total_passes: int = 1,
+    num_layers_in_model: int = 1,
+    global_t_start: float = 0.0,
+    metrics_path: str = "",
 ) -> Dict[str, any]:
     """
     多波长D2NN模型训练（所有波长同时训练 + 边缘波长加权）
@@ -284,12 +289,52 @@ def train_multiwl_staged(
         epoch_duration = time.time() - epoch_t0
         epoch_durations.append(epoch_duration)
         
+        # write metrics JSONL for frontend monitoring (every epoch)
+        _t_elapsed_local = time.time() - t_start
+        _t_elapsed = time.time() - (global_t_start if global_t_start > 0 else t_start)
+        _cur_lr = optimizer.param_groups[0]['lr']
+        _overall_epoch = (pass_index - 1) * epochs + epoch
+        _overall_total = total_passes * epochs
+
+        # Per-layer ETR: moving average of recent epoch durations (smoother)
+        _recent_n = min(10, len(epoch_durations))
+        if _recent_n > 0:
+            _recent_avg = sum(epoch_durations[-_recent_n:]) / _recent_n
+            _etr = _recent_avg * (epochs - epoch)
+        else:
+            _etr = 0.0
+
+        # Overall ETR: use global elapsed time for cross-pass accuracy
+        if _overall_epoch > 0:
+            _overall_etr = (_t_elapsed / _overall_epoch) * (_overall_total - _overall_epoch)
+        else:
+            _overall_etr = 0.0
+
+        _metrics_path = Path(metrics_path) if metrics_path else (
+            Path(__file__).resolve().parent / "frontend" / "logs" / "metrics_wl.jsonl"
+        )
+        _metrics_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(_metrics_path, "a") as _mf:
+            _mf.write(json.dumps({
+                "epoch": epoch,
+                "epochs_total": epochs,
+                "layer": pass_index,
+                "total_layers": total_passes,
+                "num_layers_in_model": num_layers_in_model,
+                "overall_epoch": _overall_epoch,
+                "overall_epochs_total": _overall_total,
+                "loss": round(epoch_loss, 8),
+                "lr": round(_cur_lr, 10),
+                "elapsed_time": round(_t_elapsed, 2),
+                "etr": round(_etr, 2),
+                "overall_etr": round(_overall_etr, 2),
+            }) + "\n")
+
         # 打印进度
         if verbose and (epoch % 50 == 0 or epoch == 1 or epoch == epochs):
-            current_lr = optimizer.param_groups[0]['lr']
             print(f"  Epoch [{epoch}/{epochs}] "
                   f"loss={epoch_loss:.10f} "
-                  f"lr={current_lr:.6f} "
+                  f"lr={_cur_lr:.6f} "
                   f"time={epoch_duration:.2f}s")
     
     total_time = time.time() - t_start

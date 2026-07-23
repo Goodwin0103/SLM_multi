@@ -1,9 +1,8 @@
 #%%
+import argparse
 import json
 import math
 import os
-os.environ['CUBLAS_WORKSPACE_CONFIG'] = ':4096:8' 
-
 import random
 import time
 from datetime import datetime
@@ -62,7 +61,6 @@ from odnn_wavelength_analysis import (
     ModelGeometry,
     compute_relative_amp_error_wavelength_sweep,
     compute_mode_isolation_wavelength_sweep,
-    scale_phase_masks_for_wavelength,
 )
 
 SEED = 424242
@@ -76,8 +74,11 @@ if torch.cuda.is_available():
 torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
 torch.use_deterministic_algorithms(True)
+# if torch.backends.mps.is_available():         #优先用 Mac的Apple MPS
+#     device = torch.device('mps')
+#     print('Using Device: MPS')
 if torch.cuda.is_available():
-    device = torch.device('cuda:0')           # 或者 'cuda:0'
+    device = torch.device('cuda:2')           # 或者 'cuda:0'
     print('Using Device:', device)
 else:
     device = torch.device('cpu')
@@ -90,8 +91,8 @@ layer_size_options = [110]  # layer canvas size sweep
 run_layer_size_sweep = False  # toggle to run a sweep before the legacy single run
 layer_size = layer_size_options[0]
 num_data = 1000 # options: 1. random datas 2.eigenmodes
-num_modes = 5 #default: take first N modes from the 103-mode file
-num_modes_sweep_options = [5]
+num_modes = 6 #default: take first N modes from the 103-mode file
+num_modes_sweep_options = [6]
 circle_focus_radius = 5 # radius when using uniform circular detectors
 circle_detectsize = 10  # durchmeter (/2)
 eigenmode_focus_radius = 12.5  # radius when using eigenmode patterns
@@ -101,7 +102,7 @@ detectsize = circle_detectsize
 batch_size = 16
 
 # Evaluation selection: "eigenmode" uses the base modes, "superposition" samples random mixtures
-evaluation_mode = "superposition"  # options: "eigenmode", "superposition"
+evaluation_mode = "eigenmode"  # options: "eigenmode", "superposition"
 num_superposition_eval_samples = 1000 #评估是看1000个样本
 num_superposition_visual_samples = 2  #选两个看看那个对比标签啥的样本
 run_superposition_debug = True
@@ -113,11 +114,6 @@ superposition_eval_seed = 20240116   # 控制 superposition 测试集的随机�
 show_detection_overlap_debug = True
 detection_overlap_label_index = 0
 
-# Debug/visualization for wavelength sweep
-enable_wavelength_debug_visuals = False
-debug_wavelengths_nm = [1500.0, 1568.0, 1650.0]
-debug_modes_to_plot = [0, 1]  # 0-based indices
-
 #看过程切片的参数设置
 prop_slices_per_segment = 10   # 每段传播取样张数（层间/输出）
 prop_output_slices = 10        # 输出面前的采样张数
@@ -125,7 +121,7 @@ prop_scan_kmax = 10            # visualize_model_slices 每段最多展示的帧
 prop_slice_sample_mode = "random"  # "fixed" 使用 FIXED_E_INDEX，下方可选随机样本
 prop_slice_seed = 20251121         # 控制随机选样的种子
 
-# # Wavelength sweep selection: "mode_isolation", "relative_amp_error", or "auto" to match evaluation_mode
+# 变波长： Wavelength sweep selection: "mode_isolation", "relative_amp_error", or "auto" to match evaluation_mode
 # wavelength_sweep_mode = "relative_amp_error"
 # When focusing on relative amplitude error, control which dataset powers the sweep
 # wavelength_relative_eval_mode = "superposition"  # options: "match", "superposition"
@@ -139,7 +135,7 @@ num_superposition_train_samples = 100  # superposition 训练样本数
 superposition_train_seed = 20240115  # 控制 superposition 训练集的随机性
 
 # Define multiple D2NN models 
-num_layer_option = [2,3,4,5,6]   # Define the different layer-number ODNN
+num_layer_option = [3]   # Define the different layer-number ODNN
 all_losses = [] #the loss for each epoch of each ODNN model
 all_phase_masks = [] #the phase masks field of each ODNN model
 all_predictions = [] #the output light field of each ODNN model
@@ -211,13 +207,62 @@ def build_uniform_fractions(count: int) -> tuple[float, ...]:
     return tuple(float(f) for f in fractions)
 
 
+# -- frontend config override --
+# parse_known_args lets this work even when run inside Sper/VSCode cells
+def _parse_frontend_args():
+    p = argparse.ArgumentParser(add_help=False)
+    p.add_argument("--config",   type=str, default=None)
+    p.add_argument("--mat_file", type=str, default=None)
+    args, _ = p.parse_known_args()
+    return args
+
+_cli = _parse_frontend_args()
+_cfg: dict = {}
+if _cli.config:
+    try:
+        with open(_cli.config) as _f:
+            _cfg = json.load(_f)
+    except (OSError, json.JSONDecodeError) as _e:
+        print(f"Warning: could not load config file '{_cli.config}': {_e}")
+
+if _cfg:
+    layer_size            = int(_cfg.get("layer_size",            layer_size))
+    layer_size_options    = [layer_size]
+    num_modes             = int(_cfg.get("num_modes",             num_modes))
+    num_modes_sweep_options = [num_modes]
+    field_size            = int(_cfg.get("field_size",            field_size))
+    batch_size            = int(_cfg.get("batch_size",            batch_size))
+    wavelength            = float(_cfg.get("wavelength_nm",       wavelength * 1e9)) * 1e-9
+    z_layers              = float(_cfg.get("z_layers_um",         z_layers * 1e6))   * 1e-6
+    z_prop                = float(_cfg.get("z_prop_um",           z_prop * 1e6))     * 1e-6
+    z_input_to_first      = float(_cfg.get("z_input_to_first_um", z_input_to_first * 1e6)) * 1e-6
+    phase_option          = int(_cfg.get("phase_option",          phase_option))
+    label_pattern_mode    = str(_cfg.get("label_pattern_mode",    label_pattern_mode))
+    training_dataset_mode = str(_cfg.get("training_dataset_mode", training_dataset_mode))
+    evaluation_mode       = str(_cfg.get("evaluation_mode",       evaluation_mode))
+    num_layer_option      = [int(_cfg.get("num_layers",           num_layer_option[0]))]
+
+# these are used inside the training loop; keep as None when no config provided
+_epochs_cfg    = int(_cfg.get("epochs",        100))  if _cfg else None
+_lr_cfg        = float(_cfg.get("learning_rate", 1.99)) if _cfg else None
+_lr_gamma_cfg  = float(_cfg.get("lr_gamma",      0.99)) if _cfg else None
+
+# path to the metrics log written during training
+_METRICS_LOG = Path(__file__).parent / "frontend" / "logs" / "metrics.jsonl"
+
+
 #%% 从 .mat 载入 (H, W, M) 的复数模场
 max_modes_needed = max([num_modes] + num_modes_sweep_options)
+_mat_file_path = _cli.mat_file if _cli.mat_file else 'mmf_6modes_25_PD_1.15.mat'
 eigenmodes_OM4 = load_complex_modes_from_mat(
-    'mmf_103modes_25_PD_1.15.mat',
+    _mat_file_path,
     key='modes_field'
 )
 print("Loaded modes shape:", eigenmodes_OM4.shape, "dtype:", eigenmodes_OM4.dtype)
+# auto-detect field_size from .mat spatial dimension if not overridden via config
+if "field_size" not in _cfg:
+    field_size = eigenmodes_OM4.shape[0]
+    print(f"Auto-detected field_size={field_size} from .mat file")
 if eigenmodes_OM4.shape[2] < max_modes_needed:
     raise ValueError(
         f"Source modes only provide {eigenmodes_OM4.shape[2]} modes < required {max_modes_needed}."
@@ -391,7 +436,7 @@ if pred_case ==1:
     evaluation_regions = create_evaluation_regions(layer_size, layer_size, num_detector, focus_radius, detectsize)
     print("Detection Regions:", evaluation_regions)
     if show_detection_overlap_debug:
-        detection_debug_dir = Path("detection_region_debug")
+        detection_debug_dir = Path("results/detection_region_debug")
         detection_debug_dir.mkdir(parents=True, exist_ok=True)
         overlap_map = np.zeros((layer_size, layer_size), dtype=np.float32)
         for (x0, x1, y0, y1) in evaluation_regions:
@@ -468,13 +513,10 @@ def run_experiment_for_layer_size(
     base_amplitudes: np.ndarray,
     base_phases: np.ndarray,
 ) -> dict:
-    """
-    Train and evaluate the ODNN for a given (layer_size, num_modes) pair and return key metrics.
-    The flow mirrors the main script but is trimmed to keep the sweep concise.
-    """
+    
     print(f"\n===== Running experiment for layer_size={layer_size}, num_modes={num_modes} =====")
     viz_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
-    viz_root = Path("prediction_viz") / f"m{num_modes}_ls{layer_size}_{viz_tag}"
+    viz_root = Path("results/prediction_viz") / f"m{num_modes}_ls{layer_size}_{viz_tag}"
     label_size = layer_size
     focus_radius = circle_focus_radius
     detectsize = circle_detectsize
@@ -727,9 +769,9 @@ def run_experiment_for_layer_size(
         "avg_relative_amp_errors": avg_relative_amp_errors,
     }
 
-#%% D2NN models and train them，考虑多种layersize的可能
+#%% 考虑多种layersize的可能，D2NN models and train them，
 if run_layer_size_sweep:
-    sweep_dir = Path("layer_size_sweep")
+    sweep_dir = Path("results/layer_size_sweep")
     sweep_dir.mkdir(parents=True, exist_ok=True)
     sweep_results = []
     rel_err_matrix = np.full(
@@ -830,12 +872,18 @@ for num_layer in num_layer_option:
 
     # Training
     criterion = nn.MSELoss()  # Define loss function (对比的是loss)
-    optimizer = optim.Adam(D2NN.parameters(), lr=1.99) 
-    scheduler = ExponentialLR(optimizer, gamma=0.99)  
-    epochs = 1000
+    _lr    = _lr_cfg       if _lr_cfg       is not None else 1.99
+    _gamma = _lr_gamma_cfg if _lr_gamma_cfg is not None else 0.99
+    epochs = _epochs_cfg   if _epochs_cfg   is not None else 1000   #训练次数
+    optimizer = optim.Adam(D2NN.parameters(), lr=_lr)
+    scheduler = ExponentialLR(optimizer, gamma=_gamma)
     losses = []
     epoch_durations: list[float] = []
     training_start_time = time.time()
+
+    # clear metrics log for this run
+    _METRICS_LOG.parent.mkdir(parents=True, exist_ok=True)
+    _METRICS_LOG.write_text("")
 
     for epoch in range(1, epochs + 1):
         epoch_start_time = time.time()
@@ -858,6 +906,19 @@ for num_layer in num_layer_option:
         epoch_duration = time.time() - epoch_start_time
         epoch_durations.append(epoch_duration)
 
+        # write metrics for frontend monitoring
+        _elapsed = time.time() - training_start_time
+        _etr     = (_elapsed / epoch) * (epochs - epoch)
+        _cur_lr  = optimizer.param_groups[0]['lr']
+        with open(_METRICS_LOG, "a") as _mf:
+            _mf.write(json.dumps({
+                "epoch":        epoch,
+                "loss":         round(avg_loss, 8),
+                "elapsed_time": round(_elapsed, 2),
+                "etr":          round(_etr, 2),
+                "lr":           round(_cur_lr, 10),
+            }) + "\n")
+
         if epoch % 100 == 0 or epoch == 1 or epoch == epochs:
             print(
                 f'Epoch [{epoch}/{epochs}], Loss: {avg_loss:.18f}, '
@@ -872,7 +933,7 @@ for num_layer in num_layer_option:
         f'(~{total_training_time / 60:.2f} minutes)'
     )
     all_losses.append(losses)  # save the loss for each model
-    training_output_dir = Path("training_analysis")
+    training_output_dir = Path("results/training_analysis")
     training_output_dir.mkdir(parents=True, exist_ok=True)
     epochs_array = np.arange(1, epochs + 1, dtype=np.int32)
     cumulative_epoch_times = np.cumsum(epoch_durations)
@@ -917,7 +978,7 @@ for num_layer in num_layer_option:
     print(f"✔ Saved cumulative time plot -> {time_plot_path}")
     print(f"✔ Saved training log data (.mat) -> {mat_path}")
 
-    propagation_dir = Path("propagation_slices")
+    propagation_dir = Path("results/propagation_slices")
     eigenmode_index = min(2, MMF_data_ts.shape[0] - 1)
     layer_fractions = [build_uniform_fractions(prop_slices_per_segment) for _ in range(num_layer)]
     output_fractions = build_uniform_fractions(prop_output_slices)
@@ -956,7 +1017,7 @@ for num_layer in num_layer_option:
 
     mode_triptych_records: list[dict[str, str | int]] = []
     if evaluation_mode == "eigenmode":
-        triptych_dir = Path("mode_triptychs")
+        triptych_dir = Path("results/mode_triptychs")
         mode_tag = f"layers{num_layer}_m{num_modes}_{timestamp_tag}"
         for mode_idx in range(min(num_modes, len(MMF_data_ts))):
             label_tensor = label_data[mode_idx, 0]
@@ -1049,7 +1110,7 @@ for num_layer in num_layer_option:
     )
 
     # Qualitative check: label vs prediction heatmaps + amplitude bars
-    diag_dir = Path("prediction_viz") / f"main_L{num_layer}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    diag_dir = Path("results/prediction_viz") / f"main_L{num_layer}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
     diag_paths = save_prediction_diagnostics(
         D2NN,
         test_dataset,
@@ -1089,78 +1150,78 @@ for num_layer in num_layer_option:
 
 
 
-#%% Metrics vs. layer count
+# #%% Metrics vs. layer count
 
-if model_metrics:
-    metrics_dir = Path("metrics_analysis")
-    metrics_dir.mkdir(parents=True, exist_ok=True)
-    metrics_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
+# if model_metrics:
+#     metrics_dir = Path("results/metrics_analysis")
+#     metrics_dir.mkdir(parents=True, exist_ok=True)
+#     metrics_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
 
-    layer_counts = np.asarray(num_layer_option[: len(model_metrics)], dtype=np.int32)
-    amp_err = np.asarray(all_average_amplitudes_diff[: len(layer_counts)], dtype=np.float64)
-    amp_err_rel = np.asarray(all_amplitudes_relative_diff[: len(layer_counts)], dtype=np.float64)
+#     layer_counts = np.asarray(num_layer_option[: len(model_metrics)], dtype=np.int32)
+#     amp_err = np.asarray(all_average_amplitudes_diff[: len(layer_counts)], dtype=np.float64)
+#     amp_err_rel = np.asarray(all_amplitudes_relative_diff[: len(layer_counts)], dtype=np.float64)
 
-    cc_amp_mean_list: list[float] = []
-    cc_amp_std_list: list[float] = []
-    for cc_arr in all_cc_recon_amp[: len(layer_counts)]:
-        cc_np = np.asarray(cc_arr, dtype=np.float64)
-        if cc_np.size:
-            cc_amp_mean_list.append(float(np.nanmean(cc_np)))
-            cc_amp_std_list.append(float(np.nanstd(cc_np)))
-        else:
-            cc_amp_mean_list.append(float("nan"))
-            cc_amp_std_list.append(float("nan"))
-    cc_amp_mean = np.asarray(cc_amp_mean_list, dtype=np.float64)
-    cc_amp_std = np.asarray(cc_amp_std_list, dtype=np.float64)
+#     cc_amp_mean_list: list[float] = []
+#     cc_amp_std_list: list[float] = []
+#     for cc_arr in all_cc_recon_amp[: len(layer_counts)]:
+#         cc_np = np.asarray(cc_arr, dtype=np.float64)
+#         if cc_np.size:
+#             cc_amp_mean_list.append(float(np.nanmean(cc_np)))
+#             cc_amp_std_list.append(float(np.nanstd(cc_np)))
+#         else:
+#             cc_amp_mean_list.append(float("nan"))
+#             cc_amp_std_list.append(float("nan"))
+#     cc_amp_mean = np.asarray(cc_amp_mean_list, dtype=np.float64)
+#     cc_amp_std = np.asarray(cc_amp_std_list, dtype=np.float64)
 
-    fig, axes = plt.subplots(3, 1, figsize=(7, 9), sharex=True)
+#     fig, axes = plt.subplots(3, 1, figsize=(7, 9), sharex=True)
 
-    axes[0].plot(layer_counts, amp_err, marker="o")
-    axes[0].set_ylabel("avg_amp_error")
-    axes[0].grid(True, alpha=0.3)
+#     axes[0].plot(layer_counts, amp_err, marker="o")
+#     axes[0].set_ylabel("avg_amp_error")
+#     axes[0].grid(True, alpha=0.3)
 
-    axes[1].plot(layer_counts, amp_err_rel, marker="o", color="tab:orange")
-    axes[1].set_ylabel("avg_relative_amp_error")
-    axes[1].grid(True, alpha=0.3)
+#     axes[1].plot(layer_counts, amp_err_rel, marker="o", color="tab:orange")
+#     axes[1].set_ylabel("avg_relative_amp_error")
+#     axes[1].grid(True, alpha=0.3)
 
-    axes[2].errorbar(
-        layer_counts,
-        cc_amp_mean,
-        yerr=cc_amp_std,
-        marker="o",
-        color="tab:green",
-        ecolor="tab:green",
-        capsize=4,
-    )
-    axes[2].set_xlabel("Number of layers")
-    axes[2].set_ylabel("cc_amp mean ± std")
-    axes[2].grid(True, alpha=0.3)
+#     axes[2].errorbar(
+#         layer_counts,
+#         cc_amp_mean,
+#         yerr=cc_amp_std,
+#         marker="o",
+#         color="tab:green",
+#         ecolor="tab:green",
+#         capsize=4,
+#     )
+#     axes[2].set_xlabel("Number of layers")
+#     axes[2].set_ylabel("cc_amp mean ± std")
+#     axes[2].grid(True, alpha=0.3)
 
-    fig.suptitle("Metrics vs. layer count", fontsize=13)
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
+#     fig.suptitle("Metrics vs. layer count", fontsize=13)
+#     fig.tight_layout(rect=(0, 0, 1, 0.97))
 
-    metrics_plot_path = metrics_dir / f"metrics_vs_layers_{metrics_tag}.png"
-    fig.savefig(metrics_plot_path, dpi=300, bbox_inches="tight")
-    plt.close(fig)
+#     metrics_plot_path = metrics_dir / f"metrics_vs_layers_{metrics_tag}.png"
+#     fig.savefig(metrics_plot_path, dpi=300, bbox_inches="tight")
+#     plt.close(fig)
 
-    metrics_mat_path = metrics_dir / f"metrics_vs_layers_{metrics_tag}.mat"
-    savemat(
-        str(metrics_mat_path),
-        {
-            "layers": layer_counts.astype(np.float64),
-            "avg_amp_error": amp_err,
-            "avg_relative_amp_error": amp_err_rel,
-            "cc_amp_mean": cc_amp_mean,
-            "cc_amp_std": cc_amp_std,
-        },
-    )
+#     metrics_mat_path = metrics_dir / f"metrics_vs_layers_{metrics_tag}.mat"
+#     savemat(
+#         str(metrics_mat_path),
+#         {
+#             "layers": layer_counts.astype(np.float64),
+#             "avg_amp_error": amp_err,
+#             "avg_relative_amp_error": amp_err_rel,
+#             "cc_amp_mean": cc_amp_mean,
+#             "cc_amp_std": cc_amp_std,
+#         },
+#     )
 
-    print(f"✔ Metrics vs. layers plot saved -> {metrics_plot_path}")
-    print(f"✔ Metrics vs. layers data (.mat) -> {metrics_mat_path}")
+#     print(f"✔ Metrics vs. layers plot saved -> {metrics_plot_path}")
+#     print(f"✔ Metrics vs. layers data (.mat) -> {metrics_mat_path}")
 
 # #%% Wavelength sweep: relative amplitude error (1550–1700 nm, fixed eval set)
 # if pred_case == 1 and all_phase_masks:
-#     wavelength_sweep_dir = Path("wavelength_analysis")
+#     wavelength_sweep_dir = Path("results/wavelength_analysis")
 #     wavelength_sweep_dir.mkdir(parents=True, exist_ok=True)
 #     sweep_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
 
@@ -1257,9 +1318,12 @@ if model_metrics:
 #     print(f"✔ Wavelength sweep (relative amp error) plot saved -> {sweep_plot_path_linear}")
 #     print(f"✔ Wavelength sweep data (.mat) -> {sweep_mat_path}")
 
+
+
+
 # #%% Relative amp error vs. layer count 层和realtiv的曲线
 # if evaluation_mode == "superposition" and all_amplitudes_relative_diff:
-#     rel_err_dir = Path("metrics_analysis")
+#     rel_err_dir = Path("results/metrics_analysis")
 #     rel_err_dir.mkdir(parents=True, exist_ok=True)
 #     rel_err_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
 
@@ -1291,9 +1355,11 @@ if model_metrics:
 #     print(f"✔ Superposition relative amp error data (.mat) -> {rel_err_mat_path}")
 
 
+
+
 # #%% Mode isolation vs. layer count isolation的图
 # if pred_case == 1 and evaluation_mode == "eigenmode" and all_phase_masks:
-#     isolation_dir = Path("layer_isolation_analysis")
+#     isolation_dir = Path("results/layer_isolation_analysis")
 #     isolation_dir.mkdir(parents=True, exist_ok=True)
 #     isolation_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
 
@@ -1464,171 +1530,114 @@ if model_metrics:
 #     print(f"✔ Layer-count isolation data (.mat) -> {isolation_mat_path}")
 
 
-# #%% Wavelength sweep: per-mode isolation (3-layer model)
-# if (
-#     pred_case == 1
-#     and evaluation_mode == "eigenmode"
-#     and all_phase_masks
-#     and 3 in num_layer_option
-# ):
-#     wl_dir = Path("wavelength_analysis")
-#     wl_dir.mkdir(parents=True, exist_ok=True)
-#     wl_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
 
-#     geometry = ModelGeometry(
-#         layer_size=layer_size,
-#         z_layers=z_layers,
-#         z_prop=z_prop,
-#         pixel_size=pixel_size,
-#         z_input_to_first=z_input_to_first,
-#     )
 
-#     layer3_idx = num_layer_option.index(3)
-#     phase_masks_L3 = all_phase_masks[layer3_idx]
+#%% Wavelength sweep: per-mode isolation for each trained layer count
+if (
+    pred_case == 1
+    and evaluation_mode == "eigenmode"
+    and all_phase_masks
+):
+    wl_dir = Path("results/wavelength_analysis")
+    wl_dir.mkdir(parents=True, exist_ok=True)
 
-#     wavelengths_nm_target = np.arange(1500.0, 1650.0 + 1e-6, 1.0, dtype=np.float64)
-#     wavelengths_m_target = wavelengths_nm_target * 1e-9
+    geometry = ModelGeometry(
+        layer_size=layer_size,
+        z_layers=z_layers,
+        z_prop=z_prop,
+        pixel_size=pixel_size,
+        z_input_to_first=z_input_to_first,
+    )
 
-#     sweep_results = compute_mode_isolation_wavelength_sweep(
-#         phase_masks_L3,
-#         base_wavelength=wavelength,
-#         wavelength_list=wavelengths_m_target,
-#         geometry=geometry,
-#         device=device,
-#         test_loader=test_loader,
-#         evaluation_regions=evaluation_regions,
-#         detect_radius=detectsize // 2,
-#     )
+    wavelengths_nm_target = np.arange(1500.0, 1650.0 + 1e-6, 1.0, dtype=np.float64)
+    wavelengths_m_target = wavelengths_nm_target * 1e-9
 
-#     det_frac = np.asarray(sweep_results["detection_fractions"], dtype=np.float64)
-#     num_lambda = det_frac.shape[0]
-#     num_samples = det_frac.shape[1]
+    for layer_idx, num_layer in enumerate(num_layer_option):
+        wl_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
+        phase_masks = all_phase_masks[layer_idx]
 
-#     target_indices_wl: list[int] = []
-#     if "label_data" in locals() and isinstance(label_data, torch.Tensor):
-#         label_maps_np = label_data[:, 0].detach().cpu().numpy()
-#         for sample_idx in range(min(num_samples, label_maps_np.shape[0])):
-#             energies, _ = spot_energy_ratios_circle(
-#                 label_maps_np[sample_idx],
-#                 evaluation_regions,
-#                 radius=detectsize // 2,
-#                 offset=(0, 0),
-#                 eps=1e-12,
-#             )
-#             tgt_idx = int(np.argmax(energies))
-#             target_indices_wl.append(tgt_idx)
-#     else:
-#         target_indices_wl = [min(i, num_detector - 1) for i in range(num_samples)]
+        sweep_results = compute_mode_isolation_wavelength_sweep(
+            phase_masks,
+            base_wavelength=wavelength,
+            wavelength_list=wavelengths_m_target,
+            geometry=geometry,
+            device=device,
+            test_loader=test_loader,
+            evaluation_regions=evaluation_regions,
+            detect_radius=detectsize // 2,
+        )
 
-#     isolation_percent = np.zeros((num_lambda, num_modes), dtype=np.float64)
-#     isolation_db = np.zeros_like(isolation_percent)
+        det_frac = np.asarray(sweep_results["detection_fractions"], dtype=np.float64)
+        num_lambda = det_frac.shape[0]
+        num_samples = det_frac.shape[1]
 
-#     for lam_idx in range(num_lambda):
-#         for mode_idx in range(num_modes):
-#             sample_idx = mode_idx if mode_idx < num_samples else mode_idx % num_samples
-#             tgt_idx = target_indices_wl[sample_idx] if sample_idx < len(target_indices_wl) else mode_idx
-#             frac = float(det_frac[lam_idx, sample_idx, tgt_idx])
-#             frac = np.clip(frac, 1e-12, 1.0)
-#             isolation_percent[lam_idx, mode_idx] = frac * 100.0
-#             ratio_vs_rest = frac / max(1e-12, (1.0 - frac))
-#             isolation_db[lam_idx, mode_idx] = 10.0 * np.log10(ratio_vs_rest)
+        target_indices_wl: list[int] = []
+        if "label_data" in locals() and isinstance(label_data, torch.Tensor):
+            label_maps_np = label_data[:, 0].detach().cpu().numpy()
+            for sample_idx in range(min(num_samples, label_maps_np.shape[0])):
+                energies, _ = spot_energy_ratios_circle(
+                    label_maps_np[sample_idx],
+                    evaluation_regions,
+                    radius=detectsize // 2,
+                    offset=(0, 0),
+                    eps=1e-12,
+                )
+                tgt_idx = int(np.argmax(energies))
+                target_indices_wl.append(tgt_idx)
+        else:
+            target_indices_wl = [min(i, num_detector - 1) for i in range(num_samples)]
 
-#     fig_wl, ax_wl = plt.subplots()
-#     for mode_idx in range(num_modes):
-#         ax_wl.plot(
-#             wavelengths_nm_target,
-#             isolation_db[:, mode_idx],
-#             label=f"Mode {mode_idx + 1}",
-#         )
-#     ax_wl.set_xlabel("Wavelength (nm)")
-#     ax_wl.set_ylabel("Isolation (dB)")
-#     ax_wl.set_title("Per-mode isolation vs. wavelength (3-layer)")
-#     ax_wl.grid(True, alpha=0.3)
-#     ax_wl.legend(title="Modes", ncol=2)
+        isolation_percent = np.zeros((num_lambda, num_modes), dtype=np.float64)
+        isolation_db = np.zeros_like(isolation_percent)
 
-#     wl_plot_path = wl_dir / f"per_mode_isolation_L3_{wl_tag}.png"
-#     fig_wl.savefig(wl_plot_path, dpi=300, bbox_inches="tight")
-#     plt.close(fig_wl)
+        for lam_idx in range(num_lambda):
+            for mode_idx in range(num_modes):
+                sample_idx = mode_idx if mode_idx < num_samples else mode_idx % num_samples
+                tgt_idx = target_indices_wl[sample_idx] if sample_idx < len(target_indices_wl) else mode_idx
+                frac = float(det_frac[lam_idx, sample_idx, tgt_idx])
+                frac = np.clip(frac, 1e-12, 1.0)
+                isolation_percent[lam_idx, mode_idx] = frac * 100.0
+                ratio_vs_rest = frac / max(1e-12, (1.0 - frac))
+                isolation_db[lam_idx, mode_idx] = 10.0 * np.log10(ratio_vs_rest)
 
-#     wl_mat_path = wl_dir / f"per_mode_isolation_L3_{wl_tag}.mat"
-#     savemat(
-#         str(wl_mat_path),
-#         {
-#             "wavelength_nm": wavelengths_nm_target,
-#             "wavelength_m": wavelengths_m_target,
-#             "isolation_percent": isolation_percent,
-#             "isolation_db": isolation_db,
-#             "target_indices": np.asarray(target_indices_wl, dtype=np.int32),
-#             "detect_radius_px": np.array([detectsize // 2], dtype=np.int32),
-#             "num_modes": np.array([num_modes], dtype=np.int32),
-#         },
-#     )
+        fig_wl, ax_wl = plt.subplots()
+        for mode_idx in range(num_modes):
+            ax_wl.plot(
+                wavelengths_nm_target,
+                isolation_db[:, mode_idx],
+                label=f"Mode {mode_idx + 1}",
+            )
+        ax_wl.set_xlabel("Wavelength (nm)")
+        ax_wl.set_ylabel("Isolation (dB)")
+        ax_wl.set_title(f"Per-mode isolation vs. wavelength (m{num_modes}_ls{layer_size}_L{num_layer})")
+        ax_wl.grid(True, alpha=0.3)
+        ax_wl.legend(title="Modes", ncol=2)
 
-#     print(f"✔ Per-mode isolation (3-layer) plot saved -> {wl_plot_path}")
-#     print(f"✔ Per-mode isolation (3-layer) data (.mat) -> {wl_mat_path}")
+        file_stem = f"per_mode_isolation_m{num_modes}_ls{layer_size}_L{num_layer}_{wl_tag}"
+        wl_plot_path = wl_dir / f"{file_stem}.png"
+        fig_wl.savefig(wl_plot_path, dpi=300, bbox_inches="tight")
+        plt.close(fig_wl)
 
-#     # Optional debug visuals across wavelengths
-#     if enable_wavelength_debug_visuals:
-#         wl_debug_dir = wl_dir / f"debug_{wl_tag}"
-#         wl_debug_dir.mkdir(parents=True, exist_ok=True)
+        wl_mat_path = wl_dir / f"{file_stem}.mat"
+        savemat(
+            str(wl_mat_path),
+            {
+                "wavelength_nm": wavelengths_nm_target,
+                "wavelength_m": wavelengths_m_target,
+                "isolation_percent": isolation_percent,
+                "isolation_db": isolation_db,
+                "target_indices": np.asarray(target_indices_wl, dtype=np.int32),
+                "detect_radius_px": np.array([detectsize // 2], dtype=np.int32),
+                "num_modes": np.array([num_modes], dtype=np.int32),
+                "num_layers": np.array([num_layer], dtype=np.int32),
+                "layer_size": np.array([layer_size], dtype=np.int32),
+            },
+        )
 
-#         for lam_nm in debug_wavelengths_nm:
-#             lam_m = lam_nm * 1e-9
-#             scaled_masks = scale_phase_masks_for_wavelength(
-#                 phase_masks_L3,
-#                 base_wavelength=wavelength,
-#                 target_wavelength=lam_m,
-#             )
-#             phase_min = min(float(mask.min()) for mask in scaled_masks)
-#             phase_max = max(float(mask.max()) for mask in scaled_masks)
-#             print(
-#                 f"[WL debug] λ={lam_nm:.1f} nm -> phase range: "
-#                 f"{phase_min:.3f} to {phase_max:.3f} (rad)"
-#             )
-
-#             dbg_model = D2NNModel(
-#                 num_layers=3,
-#                 layer_size=layer_size,
-#                 z_layers=z_layers,
-#                 z_prop=z_prop,
-#                 pixel_size=pixel_size,
-#                 wavelength=lam_m,
-#                 device=device,
-#                 padding_ratio=0.5,
-#                 z_input_to_first=z_input_to_first,
-#             ).to(device)
-#             for layer, mask in zip(dbg_model.layers, scaled_masks):
-#                 mask_t = torch.from_numpy(mask.astype(np.float32, copy=False)).to(device)
-#                 layer.phase.data.copy_(mask_t)
-#             dbg_model.eval()
-
-#             for mode_idx in debug_modes_to_plot:
-#                 if mode_idx >= len(MMF_data_ts):
-#                     continue
-#                 _ = save_mode_triptych(
-#                     model=dbg_model,
-#                     mode_index=mode_idx,
-#                     eigenmode_field=MMF_data_ts[mode_idx],
-#                     label_field=label_data[mode_idx, 0] if isinstance(label_data, torch.Tensor) else label_data[mode_idx][1][0],
-#                     layer_size=layer_size,
-#                     output_dir=wl_debug_dir,
-#                     tag=f"L3_{lam_nm:.1f}nm",
-#                     evaluation_regions=evaluation_regions,
-#                     detect_radius=detectsize,
-#                     show_mask_overlays=True,
-#                 )
-
-#             _ = save_prediction_diagnostics(
-#                 dbg_model,
-#                 test_dataset,
-#                 evaluation_regions=evaluation_regions,
-#                 layer_size=layer_size,
-#                 detect_radius=detectsize,
-#                 num_samples=min(3, len(test_dataset)),
-#                 output_dir=wl_debug_dir,
-#                 device=device,
-#                 tag=f"L3_{lam_nm:.1f}nm",
-#             )
+        print(f"✔ Per-mode isolation (m{num_modes}_ls{layer_size}_L{num_layer}) plot -> {wl_plot_path}")
+        print(f"✔ Per-mode isolation (m{num_modes}_ls{layer_size}_L{num_layer}) data -> {wl_mat_path}")
+    
+    
 
 
 # #%%存结果画图
@@ -1653,7 +1662,7 @@ if model_metrics:
 #                     f"     Mode {trip['mode']}: fig={trip['fig']}, mat={trip['mat']}"
 #                 )
 
-# save_dir = "plots"
+# save_dir = "results/plots"
 # os.makedirs(save_dir, exist_ok=True)
 # num_samples_to_display = 6
 # for idx, num_layer in enumerate(num_layer_option):
@@ -1674,7 +1683,7 @@ if model_metrics:
 #         sample_idx=s,
 #         evaluation_regions=evaluation_regions,
 #         detect_radius=detectsize,
-#         save_path=f"plots/IO_Pred_Label_RAW_{s}.png",
+#         save_path=f"results/plots/IO_Pred_Label_RAW_{s}.png",
 #         device=device,
 #         use_big_canvas=False,
 #         sys_scale="bg_pct",
@@ -1688,8 +1697,10 @@ if model_metrics:
 #         reconstructed_fields=all_image_data_pred,
 #         sample_idx=s,
 #         model_idx=0,
-#         save_path=f"plots/Reconstruction_vs_Input_{s}.png",
+#         save_path=f"results/plots/Reconstruction_vs_Input_{s}.png",
 #     )
+
+
 
 
 #%% Propagation slices & mask export，看一个固定的输入的切片输出
@@ -1779,7 +1790,9 @@ if model_metrics:
 
 
 
-# #%% Superposition
+
+
+# #%% Superposition的切片
 # z_step = 5e-6
 # if pred_case == 1 and run_superposition_debug:
 #     super_dir = Path("results_superposition")
@@ -1866,7 +1879,7 @@ if model_metrics:
 # #%% 第一层mask位移
 
 # if run_misalignment_robustness and pred_case == 1:
-#     robustness_dir = Path("robustness_analysis")
+#     robustness_dir = Path("results/robustness_analysis")
 #     robustness_dir.mkdir(parents=True, exist_ok=True)
 #     robustness_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
 
@@ -1942,9 +1955,12 @@ if model_metrics:
 #     print(f"✔ Misalignment robustness data (.mat) -> {robustness_mat_path}")
 
 
+
+
+
 # #%% Wavelength sweep analysis
 # if pred_case == 1 and all_phase_masks:
-#     wavelength_sweep_dir = Path("wavelength_analysis")
+#     wavelength_sweep_dir = Path("results/wavelength_analysis")
 #     wavelength_sweep_dir.mkdir(parents=True, exist_ok=True)
 #     sweep_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
 
@@ -2178,6 +2194,4 @@ if model_metrics:
 #         print(f"✔ Wavelength sweep plot saved -> {sweep_plot_path}")
 #     print(f"✔ Wavelength sweep data (.mat) -> {sweep_mat_path}")
 
-# %%
 
-# %%

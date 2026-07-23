@@ -1,3 +1,5 @@
+import argparse
+import json
 import math
 import os
 os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
@@ -26,7 +28,6 @@ from odnn_generate_label import (
     compute_label_centers,
 )
 from odnn_io import load_complex_modes_from_mat
-from odnn_processing import prepare_sample
 from odnn_training_eval import spot_energy_and_snr
 # MultiWL model
 from odnn_multiwl_model import D2NNModelMultiWL
@@ -36,6 +37,8 @@ from odnn_training_io import train_multiwl_staged, print_stage_summary, save_sta
 from odnn_training_visualization import visualize_phase_masks
 
 from odnn_training_visualization import (
+    capture_eigenmode_propagation_multiwl,
+    visualize_model_slices_multiwl,
     capture_eigenmode_propagation,
     export_superposition_slices,
     plot_amplitude_comparison_grid,
@@ -44,7 +47,17 @@ from odnn_training_visualization import (
     save_superposition_triptych,
     save_mode_triptych,
     visualize_model_slices,
+    save_mode_triptych_multiwl,
 )
+from odnn_training_eval import (
+    spot_energy_and_snr,
+    _make_circle_mask,
+)
+from odnn_multiwl_metrices import (
+    evaluate_multiwl_comprehensive_metrics,
+    plot_and_save_multiwl_metrics,
+)
+from odnn_processing import prepare_sample, pad_field_to_layer  # ★ 添加 pad_field_to_layer
 
 # ============================================================
 # Reproducibility / device
@@ -60,7 +73,7 @@ torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
 torch.use_deterministic_algorithms(True)
 
-device = torch.device("cuda:3") if torch.cuda.is_available() else torch.device("cpu")
+device = torch.device("cuda:0") if torch.cuda.is_available() else torch.device("cpu")
 print("Using Device:", device)
 
 
@@ -68,8 +81,8 @@ print("Using Device:", device)
 # Parameters
 # ============================================================
 field_size = 176
-layer_size = 600
-num_modes = 10
+layer_size = 300
+num_modes = 2
 
 circle_focus_radius = 5
 circle_detectsize = 10
@@ -86,38 +99,132 @@ num_superposition_train_samples = 100
 superposition_eval_seed = 20240116
 superposition_train_seed = 20240115
 
-num_layer_option = [1, 2, 3, 4, 5]
+num_layer_option = [1, 2, 3, 4]
 
 # SLM
-z_layers = 49.465e-3
+z_layers = 45e-3
 pixel_size = 12.5e-6
 z_prop = 20e-2
 z_input_to_first = 0
+out_size = 600
+padding_ratio_out = 0.5
 
-# wavelengths (MultiWL)
-wavelengths = np.array([1530e-9, 1535e-9, 1540e-9, 1545e-9, 1550e-9, 1555e-9, 1560e-9, 1565e-9], dtype=np.float32)
-base_wavelength_idx = 1
+# ============================================================
+# Wavelengths (MultiWL) — 起始波长 + 间隔 + 数量
+# ============================================================
+wl_start_nm = 1550       # 起始波长 (nm)
+wl_spacing_nm = 0.5         # 波长间隔 (nm)
+wl_count = 2                # 波长数量
+base_wavelength_idx = 0     # 基准波长索引
+
+wavelengths = (wl_start_nm + np.arange(wl_count) * wl_spacing_nm).astype(np.float32) * 1e-9
 L = int(len(wavelengths))
+
+if base_wavelength_idx >= L:
+    base_wavelength_idx = 0
+
+print(f"★ Wavelengths ({L}): {wavelengths*1e9} nm | start={wl_start_nm} nm | "
+      f"spacing={wl_spacing_nm} nm | base_idx={base_wavelength_idx}")
+
+print(f"★ Wavelengths: {wavelengths*1e9} nm, spacing={wl_spacing_nm} nm, count={L}")
 
 # data options
 phase_option = 4
 label_pattern_mode = "circle"
 show_detection_overlap_debug = True
+margin_ratio = 0.2
 
 # train hyperparams
 epochs = 1000
 lr = 1.99
+lr_gamma = 0.99
 padding_ratio = 0.5
-
-# output root
-timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-RUN_ROOT = Path(f"results/10modes/eigenmode/1530-1565_base_{base_wavelength_idx}_weighted_{timestamp}")
-RUN_ROOT.mkdir(parents=True, exist_ok=True)
 
 # prediction viz samples
 num_pred_diag_samples = 3
 num_superposition_visual_samples = 2
 
+
+# ============================================================
+# frontend config override (--config + --mat_file)
+# ============================================================
+_p = argparse.ArgumentParser(add_help=False)
+_p.add_argument("--config",     type=str, default=None)
+_p.add_argument("--mat_file",   type=str, default=None)
+_p.add_argument("--output_dir", type=str, default=None)
+_cli, _ = _p.parse_known_args()
+
+_cfg: dict = {}
+if _cli.config:
+    with open(_cli.config) as _f:
+        _cfg = json.load(_f)
+
+if _cfg:
+    field_size            = int(_cfg.get("field_size",            field_size))
+    layer_size            = int(_cfg.get("layer_size",            layer_size))
+    out_size              = int(_cfg.get("out_size",              out_size))
+    padding_ratio_out     = float(_cfg.get("padding_ratio_out",     padding_ratio_out))
+    num_modes             = int(_cfg.get("num_modes",             num_modes))
+    batch_size            = int(_cfg.get("batch_size",            batch_size))
+    epochs                = int(_cfg.get("epochs",                epochs))
+    lr                    = float(_cfg.get("lr",                  lr))
+    lr_gamma              = float(_cfg.get("lr_gamma",            lr_gamma))
+    padding_ratio         = float(_cfg.get("padding_ratio",       padding_ratio))
+    z_layers              = float(_cfg.get("z_layers_um",         z_layers * 1e6))   * 1e-6
+    z_prop                = float(_cfg.get("z_prop_um",           z_prop * 1e6))     * 1e-6
+    z_input_to_first      = float(_cfg.get("z_input_to_first_um", z_input_to_first * 1e6)) * 1e-6
+    pixel_size            = float(_cfg.get("pixel_size_um",       pixel_size * 1e6)) * 1e-6
+    wl_start_nm   = float(_cfg.get("wl_start_nm", wl_start_nm))
+    wl_spacing_nm = float(_cfg.get("wl_spacing_nm", wl_spacing_nm))
+    wl_count      = int(_cfg.get("wl_count", wl_count))
+    wavelengths   = (wl_start_nm + np.arange(wl_count) * wl_spacing_nm).astype(np.float32) * 1e-9
+    L                     = int(len(wavelengths))
+    base_wavelength_idx   = int(_cfg.get("base_wavelength_idx",   base_wavelength_idx))
+    training_dataset_mode = str(_cfg.get("training_dataset_mode", training_dataset_mode))
+    evaluation_mode       = str(_cfg.get("evaluation_mode",       evaluation_mode))
+    phase_option          = int(_cfg.get("phase_option",          phase_option))
+    label_pattern_mode    = str(_cfg.get("label_pattern_mode",    label_pattern_mode))
+    circle_focus_radius   = int(_cfg.get("circle_focus_radius",   circle_focus_radius))
+    margin_ratio          = float(_cfg.get("margin_ratio",        margin_ratio))
+    circle_detectsize     = int(_cfg.get("circle_detectsize",   circle_detectsize))
+    label_config          = _cfg.get("label_config", None)  # New: from Dataset & Label Designer
+    num_layers_list_cfg   = _cfg.get("num_layers_list", num_layer_option)
+    if isinstance(num_layers_list_cfg, list):
+        num_layer_option = [int(x) for x in num_layers_list_cfg]
+    elif isinstance(num_layers_list_cfg, (int, float)):
+        num_layer_option = [int(num_layers_list_cfg)]
+    else:
+        num_layer_option = [int(_cfg.get("num_layers", num_layer_option[0]))]
+    if _cli.output_dir:
+        RUN_ROOT = Path(_cli.output_dir)
+        RUN_ROOT.mkdir(parents=True, exist_ok=True)
+    elif _cfg.get("output_dir"):
+        RUN_ROOT = Path(_cfg["output_dir"])
+        RUN_ROOT.mkdir(parents=True, exist_ok=True)
+    else:
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        RUN_ROOT = Path(
+            f"results/"
+            f"{num_modes}modes/"
+            f"{L}wl_{wl_start_nm:.1f}nm_sp{wl_spacing_nm:.1f}nm_"
+            f"base{base_wavelength_idx}_"
+            f"ls{layer_size}_out_{out_size}_zp{z_prop*1e3:.0f}mm_z{z_layers*1e3:.1f}mm_"
+            f"pr{padding_ratio}_c{circle_focus_radius}_"
+            f"{timestamp}"
+        )
+        RUN_ROOT.mkdir(parents=True, exist_ok=True)
+
+# metrics log path for frontend monitoring
+if _cli.output_dir or _cfg.get("output_dir"):
+    _METRICS_LOG = RUN_ROOT / "logs" / "metrics_wl.jsonl"
+    _METRICS_LOG.parent.mkdir(parents=True, exist_ok=True)
+    _METRICS_LOG.write_text("")
+    _train_log = RUN_ROOT / "logs" / "training_wl.log"
+else:
+    _METRICS_LOG = Path(__file__).resolve().parent / "frontend" / "logs" / "metrics_wl.jsonl"
+    _METRICS_LOG.parent.mkdir(parents=True, exist_ok=True)
+    _METRICS_LOG.write_text("")
+    _train_log = Path(__file__).resolve().parent / "frontend" / "logs" / "training_wl.log"
 
 # ============================================================
 # 多波长标签生成函数
@@ -133,30 +240,39 @@ def generate_detector_patterns_multiwl(
     margin_ratio: float = 0.2,
 ) -> tuple[np.ndarray, list[tuple[int, int, int, int]]]:
     total_labels = num_modes * num_wavelengths
-    num_rows = num_modes
-    num_cols = num_wavelengths
-
     margin_x = int(W * margin_ratio)
     margin_y = int(H * margin_ratio)
     min_margin = radius + 5
     margin_x = max(margin_x, min_margin)
     margin_y = max(margin_y, min_margin)
 
-    xs = np.linspace(margin_x, W - 1 - margin_x, num_cols)
-    ys = np.linspace(margin_y, H - 1 - margin_y, num_rows)
+    # Within each wavelength band, lay out modes in a grid
+    inner_margin = radius + 3
+    total_per_wl = num_modes
+    avail_y = H - 2 * margin_y
+    band_h = avail_y / max(num_wavelengths, 1)
+    band_w = W - 2 * margin_x
+    ncols = max(1, min(total_per_wl, int(np.ceil(np.sqrt(total_per_wl * band_w / max(band_h, 1))))))
+    nrows = int(np.ceil(total_per_wl / ncols))
 
     centers = []
-    for mode_idx in range(num_rows):
-        for wl_idx in range(num_cols):
-            cx = int(round(xs[wl_idx]))
-            cy = int(round(ys[mode_idx]))
+    for mode_idx in range(num_modes):
+        for wl_idx in range(num_wavelengths):
+            band_y0 = margin_y + wl_idx * band_h
+            band_y1 = margin_y + (wl_idx + 1) * band_h
+            row = mode_idx // ncols
+            col = mode_idx % ncols
+            xs_arr = np.linspace(margin_x, W - 1 - margin_x, ncols)
+            ys_arr = np.linspace(band_y0 + inner_margin, band_y1 - inner_margin, nrows)
+            cx = int(round(xs_arr[col]))
+            cy = int(round(ys_arr[row]))
             centers.append((cy, cx))
 
     if pattern_mode == "circle":
         patterns = np.zeros((H, W, total_labels), dtype=np.float32)
         for idx, (cy, cx) in enumerate(centers):
             yy, xx = np.ogrid[:H, :W]
-            mask = (yy - cy)**2 + (xx - cx)**2 <= radius**2
+            mask = (yy - cy) ** 2 + (xx - cx) ** 2 <= radius ** 2
             patterns[:, :, idx] = mask.astype(np.float32)
     else:
         raise NotImplementedError(f"Unsupported pattern_mode: {pattern_mode}")
@@ -181,8 +297,9 @@ def generate_detector_patterns_multiwl(
         ax.axvline(W - margin_x, color='cyan', linestyle='--', linewidth=1, alpha=0.5)
         ax.axhline(margin_y, color='cyan', linestyle='--', linewidth=1, alpha=0.5)
         ax.axhline(H - margin_y, color='cyan', linestyle='--', linewidth=1, alpha=0.5)
+
         plt.title(f"MultiWL Labels: {num_modes} modes × {num_wavelengths} wavelengths\n"
-                 f"Margin: {margin_ratio*100:.0f}% ({margin_x}×{margin_y} pixels)")
+                 f"Margin: {margin_ratio * 100:.0f}% ({margin_x}×{margin_y} pixels)")
         plt.savefig(RUN_ROOT / "debug_multiwl_labels.png", dpi=150)
         plt.close()
         print(f"✔ Debug label layout saved -> {RUN_ROOT / 'debug_multiwl_labels.png'}")
@@ -231,18 +348,22 @@ def save_training_curves(
 
     fig, ax = plt.subplots()
     ax.plot(epochs_arr, np.asarray(losses, dtype=np.float64), label="Training Loss")
-    ax.set_xlabel("Epoch"); ax.set_ylabel("Loss")
+    ax.set_xlabel("Epoch")
+    ax.set_ylabel("Loss")
     ax.set_title(f"MultiWL Training Loss ({num_layers} layers)")
-    ax.grid(True, alpha=0.3); ax.legend()
+    ax.grid(True, alpha=0.3)
+    ax.legend()
     loss_plot_path = out_dir / f"loss_curve_layers{num_layers}_{tag}.png"
     fig.savefig(loss_plot_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
 
     fig, ax = plt.subplots()
     ax.plot(epochs_arr, cum_times, label="Cumulative Time")
-    ax.set_xlabel("Epoch"); ax.set_ylabel("Time (seconds)")
+    ax.set_xlabel("Epoch")
+    ax.set_ylabel("Time (seconds)")
     ax.set_title(f"Cumulative Training Time ({num_layers} layers)")
-    ax.grid(True, alpha=0.3); ax.legend()
+    ax.grid(True, alpha=0.3)
+    ax.legend()
     time_plot_path = out_dir / f"epoch_time_layers{num_layers}_{tag}.png"
     fig.savefig(time_plot_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
@@ -259,11 +380,10 @@ def save_training_curves(
             "num_layers": np.asarray([num_layers], dtype=np.int32),
         },
     )
-    return {"loss_plot": loss_plot_path, "time_plot": time_plot_path,
-            "mat": mat_path, "total_time": total_time}
+    return {"loss_plot": loss_plot_path, "time_plot": time_plot_path, "mat": mat_path, "total_time": total_time}
 
 
-def _make_circle_mask(h: int, w: int, r: float, device: torch.device) -> torch.Tensor:
+def _make_circle_mask_local(h: int, w: int, r: float, device: torch.device) -> torch.Tensor:
     yy, xx = torch.meshgrid(
         torch.arange(h, device=device),
         torch.arange(w, device=device),
@@ -287,240 +407,92 @@ def region_energy_fractions(
     for mi, (x0, x1, y0, y1) in enumerate(evaluation_regions):
         patch = I_bhw[:, y0:y1, x0:x1]
         hh, ww = patch.shape[-2], patch.shape[-1]
-        cmask = _make_circle_mask(hh, ww, float(detect_radius), device=I_bhw.device)
+        cmask = _make_circle_mask_local(hh, ww, float(detect_radius), device=I_bhw.device)
         out[:, mi] = (patch * cmask.unsqueeze(0)).sum(dim=(-1, -2))
     out = out / (out.sum(dim=1, keepdim=True) + 1e-12)
     return out
 
 
 @torch.no_grad()
-def evaluate_target_wl_over_all_wl_roi_ratio(
+def evaluate_group_isolation_db(
     model: D2NNModelMultiWL,
-    loader: DataLoader,
-    *,
-    device: torch.device,
+    mode_groups: list[list[int]],
     evaluation_regions: list[tuple[int, int, int, int]],
     detect_radius: int,
-    L: int,
-    num_modes: int,
-) -> dict:
-    model.eval()
-    ratio_list = []
-
-    for images, label_img, amp in loader:
-        images = images.to(device, dtype=torch.complex64, non_blocking=True)
-        if images.ndim == 3:
-            images = images.unsqueeze(1)
-
-        x = images.repeat(1, L, 1, 1).contiguous()
-        I_blhw = model(x).to(torch.float32)
-        B = I_blhw.shape[0]
-        ratios = torch.zeros((B, L), device=device, dtype=torch.float32)
-
-        for s in range(L):
-            src = I_blhw[:, s]
-            E_in_each_wl_roi = torch.zeros((B, L), device=device, dtype=torch.float32)
-            for t in range(L):
-                t_regions = [evaluation_regions[m * L + t] for m in range(num_modes)]
-                total = torch.zeros((B,), device=device, dtype=torch.float32)
-                for (x0, x1, y0, y1) in t_regions:
-                    patch = src[:, y0:y1, x0:x1]
-                    hh, ww = patch.shape[-2], patch.shape[-1]
-                    cmask = _make_circle_mask(hh, ww, float(detect_radius), device=device)
-                    total += (patch * cmask.unsqueeze(0)).sum(dim=(-1, -2))
-                E_in_each_wl_roi[:, t] = total
-            denom = E_in_each_wl_roi.sum(dim=1) + 1e-12
-            ratios[:, s] = E_in_each_wl_roi[:, s] / denom
-        ratio_list.append(ratios.detach().cpu())
-
-    ratio_all = torch.cat(ratio_list, dim=0).numpy()
-    return {
-        "ratio_mean": float(ratio_all.mean()),
-        "ratio_per_wl": ratio_all.mean(axis=0),
-    }
-
-
-@torch.no_grad()
-def evaluate_spot_metrics_multiwl(
-    model: D2NNModelMultiWL,
-    loader: DataLoader,
     *,
-    device: torch.device,
-    evaluation_regions: list,
-    detect_radius: int,
-    wl_idx: int,
-    L: int,
     num_modes: int,
-) -> dict:
-    model.eval()
-    pred_amp_list, true_amp_list = [], []
-
-    for images, label_img, amp in loader:
-        images = images.to(device, dtype=torch.complex64, non_blocking=True)
-        amp = amp.to(device, dtype=torch.float32, non_blocking=True)
-        if images.ndim == 3:
-            images = images.unsqueeze(1)
-
-        amp2 = amp ** 2
-        true_energy_frac = amp2 / (amp2.sum(dim=1, keepdim=True) + 1e-12)
-        true_amp_frac = torch.sqrt(true_energy_frac + 1e-12)
-        true_amp_list.append(true_amp_frac.detach().cpu())
-
-        x = images.repeat(1, L, 1, 1).contiguous()
-        I_blhw = model(x)
-        I_bhw = I_blhw[:, wl_idx].to(torch.float32)
-
-        wl_regions = [evaluation_regions[k * L + wl_idx] for k in range(num_modes)]
-        pred_energy_frac = region_energy_fractions(
-            I_bhw, evaluation_regions=wl_regions, detect_radius=detect_radius,
-        )
-        pred_amp_frac = torch.sqrt(pred_energy_frac + 1e-12)
-        pred_amp_list.append(pred_amp_frac.detach().cpu())
-
-    pred = torch.cat(pred_amp_list, dim=0).numpy()
-    true = torch.cat(true_amp_list, dim=0).numpy()
-
-    diff = pred - true
-    abs_diff = np.abs(diff)
-    rel = abs_diff / (np.abs(true) + 1e-12)
-    cc = np.asarray([_per_sample_corrcoef(pred[i], true[i]) for i in range(pred.shape[0])],
-                    dtype=np.float64)
-
-    return {
-        "avg_amplitudes_diff": float(abs_diff.mean()),
-        "avg_relative_amp_err": float(rel.mean()),
-        "cc_recon_amp": cc,
-        "amplitudes_diff": diff,
-    }
-
-
-# ============================================================
-# Multi-wavelength: SNR / Isolation / Crosstalk
-# (含 same-λ 与 all-ROI 两套 isolation)
-# ============================================================
-@torch.no_grad()
-def evaluate_snr_isolation_crosstalk_multiwl(
-    model: D2NNModelMultiWL,
-    loader: DataLoader,
-    *,
+    num_wavelengths: int,
+    wavelengths_m: np.ndarray,
+    mmf_modes: torch.Tensor,
+    layer_size: int,
     device: torch.device,
-    evaluation_regions: list,
-    detect_radius: int,
-    wl_idx: int,
-    L: int,
-    num_modes: int,
-    eps: float = 1e-12,
 ) -> dict:
-    """
-    评估 wl_idx 这个波长的 SNR / Isolation / Crosstalk
-    包含：
-      - 原 same-λ isolation (分母 = M-1 个同波长 others)
-      - 🆕 all-ROI isolation (分母 = M·L-1 个所有 ROI others)
-      - 🆕 crosstalk_matrix_full: (M, M*L) 全 ROI 串扰矩阵
+    """Group-level isolation for mode-group labels.
+
+    Each (group, wavelength) pair has one ROI. Mode energy is aggregated
+    per ROI, and group isolation = 10*log10(E_target / sum(E_other_groups)).
+
+    Returns dict with:
+      - per_mode_per_wl_db: (M, L) array
+      - mean_db: scalar
+      - group_crosstalk_matrix: (L, G, G) per-wavelength
+      - mode_groups: the input grouping
     """
     model.eval()
+    M = num_modes
+    L = num_wavelengths
+    G = len(mode_groups)
 
-    snr_ratio_list:        list[float] = []
-    iso_db_list:           list[float] = []
-    iso_db_wc_list:        list[float] = []
-    iso_db_allroi_list:    list[float] = []
-    iso_db_wc_allroi_list: list[float] = []
+    mode_to_group = {m: g for g, modes in enumerate(mode_groups) for m in modes}
 
-    cm_sum   = np.zeros((num_modes, num_modes), dtype=np.float64)
-    cm_count = np.zeros(num_modes, dtype=np.int64)
-    cm_full_sum   = np.zeros((num_modes, num_modes * L), dtype=np.float64)
-    cm_full_count = np.zeros(num_modes, dtype=np.int64)
+    # representative mode per group (first one)
+    rep_mode_per_group = [g[0] for g in mode_groups]
+    group_regions_per_wl: list[list[tuple[int, int, int, int]]] = []
+    for wl_idx in range(L):
+        regs = []
+        for g_idx in range(G):
+            m_rep = rep_mode_per_group[g_idx]
+            regs.append(evaluation_regions[m_rep * L + wl_idx])
+        group_regions_per_wl.append(regs)
 
-    same_wl_indices = [k * L + wl_idx for k in range(num_modes)]
+    per_mode_per_wl_db = np.zeros((M, L), dtype=np.float64)
+    energy_mlg = np.zeros((M, L, G), dtype=np.float64)
 
-    for images, label_img, amp in loader:
-        images = images.to(device, dtype=torch.complex64, non_blocking=True)
-        amp    = amp.to(device, dtype=torch.float32, non_blocking=True)
-        if images.ndim == 3:
-            images = images.unsqueeze(1)
+    for m_idx in range(M):
+        mode_field = mmf_modes[m_idx].to(device=device, dtype=torch.complex64)
+        padded = pad_field_to_layer(mode_field, layer_size)
+        x = padded[None, None, ...].repeat(1, L, 1, 1).contiguous()
+        I_pred = model(x)
+        I_pred = I_pred[0].to(torch.float32)
 
-        x = images.repeat(1, L, 1, 1).contiguous()
-        I_blhw = model(x).to(torch.float32)
-        I_bhw  = I_blhw[:, wl_idx]
-        B, H, W = I_bhw.shape
+        for wl_idx in range(L):
+            I_hw = I_pred[wl_idx]
+            for g_idx in range(G):
+                x0, x1, y0, y1 = group_regions_per_wl[wl_idx][g_idx]
+                patch = I_hw[y0:y1, x0:x1]
+                hh, ww = patch.shape
+                cmask = _make_circle_mask_local(hh, ww, float(detect_radius), device=I_hw.device)
+                energy_mlg[m_idx, wl_idx, g_idx] = float((patch * cmask).sum().item())
 
-        # 计算「全部 M·L 个 ROI」的能量 (B, M*L)
-        E_full = torch.zeros((B, num_modes * L), device=device, dtype=torch.float32)
-        for mi, (x0, x1, y0, y1) in enumerate(evaluation_regions):
-            patch = I_bhw[:, y0:y1, x0:x1]
-            hh, ww = patch.shape[-2], patch.shape[-1]
-            cmask = _make_circle_mask(hh, ww, float(detect_radius), device=device)
-            E_full[:, mi] = (patch * cmask.unsqueeze(0)).sum(dim=(-1, -2))
+            target_g = mode_to_group[m_idx]
+            E_t = energy_mlg[m_idx, wl_idx, target_g]
+            E_o = energy_mlg[m_idx, wl_idx, :].sum() - E_t
+            per_mode_per_wl_db[m_idx, wl_idx] = 10.0 * np.log10(max(E_t, 1e-12) / max(E_o, 1e-12))
 
-        E_full_np = E_full.detach().cpu().numpy().astype(np.float64)
-        E_np = E_full_np[:, same_wl_indices]
-
-        # SNR_full = 同波长 ROI 总能量 / 整图能量
-        total_full = I_bhw.sum(dim=(-1, -2)).detach().cpu().numpy().astype(np.float64)
-        roi_sum    = E_np.sum(axis=1)
-        ratio = roi_sum / (total_full + eps)
-        snr_ratio_list.extend(ratio.tolist())
-
-        # Isolation + Crosstalk
-        target_idx = torch.argmax(amp, dim=1).detach().cpu().numpy()
-        for b in range(B):
-            t = int(target_idx[b])
-            t_full = t * L + wl_idx
-            Et = E_full_np[b, t_full]
-
-            # === 同波长 (M-1 个 others) ===
-            mask_others = np.ones(num_modes, dtype=bool); mask_others[t] = False
-            E_others = E_np[b, mask_others]
-            E_sum_others = float(E_others.sum())
-            E_max_others = float(E_others.max()) if E_others.size > 0 else 0.0
-            iso_db_list.append   (10.0 * np.log10((Et + eps) / (E_sum_others + eps)))
-            iso_db_wc_list.append(10.0 * np.log10((Et + eps) / (E_max_others + eps)))
-
-            # === 🆕 全 ROI (M·L-1 个 others，惩罚跨波长串扰) ===
-            mask_full = np.ones(num_modes * L, dtype=bool); mask_full[t_full] = False
-            E_full_others     = E_full_np[b, mask_full]
-            E_full_sum_others = float(E_full_others.sum())
-            E_full_max_others = float(E_full_others.max()) if E_full_others.size > 0 else 0.0
-            iso_db_allroi_list.append   (10.0 * np.log10((Et + eps) / (E_full_sum_others + eps)))
-            iso_db_wc_allroi_list.append(10.0 * np.log10((Et + eps) / (E_full_max_others + eps)))
-
-            # 同波长串扰矩阵
-            row = E_np[b] / (E_np[b].sum() + eps)
-            cm_sum[t]   += row
-            cm_count[t] += 1
-            # 🆕 全 ROI 串扰矩阵
-            row_full = E_full_np[b] / (E_full_np[b].sum() + eps)
-            cm_full_sum[t]   += row_full
-            cm_full_count[t] += 1
-
-        del I_blhw, I_bhw, E_full
-
-    crosstalk_matrix = np.full((num_modes, num_modes), np.nan, dtype=np.float64)
-    for k in range(num_modes):
-        if cm_count[k] > 0:
-            crosstalk_matrix[k] = cm_sum[k] / cm_count[k]
-
-    crosstalk_matrix_full = np.full((num_modes, num_modes * L), np.nan, dtype=np.float64)
-    for k in range(num_modes):
-        if cm_full_count[k] > 0:
-            crosstalk_matrix_full[k] = cm_full_sum[k] / cm_full_count[k]
-
-    ratio_mean = float(np.mean(snr_ratio_list)) if snr_ratio_list else float("nan")
-    if np.isfinite(ratio_mean):
-        rc = float(np.clip(ratio_mean, eps, 1.0 - eps))
-        snr_db_full = 10.0 * np.log10(rc / (1.0 - rc))
-    else:
-        snr_db_full = float("nan")
+    # group crosstalk matrix per wavelength
+    group_crosstalk = np.zeros((L, G, G), dtype=np.float64)
+    for wl_idx in range(L):
+        for src_g in range(G):
+            src_modes = mode_groups[src_g]
+            row = energy_mlg[src_modes, wl_idx, :].sum(axis=0)
+            group_crosstalk[wl_idx, src_g, :] = row / (row.sum() + 1e-12)
 
     return {
-        "snr_ratio_full":           ratio_mean,
-        "snr_db_full":              float(snr_db_full),
-        "isolation_db_mean":        float(np.nanmean(iso_db_list))         if iso_db_list           else float("nan"),
-        "isolation_db_wc":          float(np.nanmean(iso_db_wc_list))      if iso_db_wc_list        else float("nan"),
-        "crosstalk_matrix":         crosstalk_matrix,
-        "isolation_db_mean_allroi": float(np.nanmean(iso_db_allroi_list))  if iso_db_allroi_list    else float("nan"),
-        "isolation_db_wc_allroi":   float(np.nanmean(iso_db_wc_allroi_list)) if iso_db_wc_allroi_list else float("nan"),
-        "crosstalk_matrix_full":    crosstalk_matrix_full,
+        "per_mode_per_wl_db": per_mode_per_wl_db,
+        "mean_db": float(np.mean(per_mode_per_wl_db)),
+        "energy_mlg": energy_mlg,
+        "group_crosstalk_matrix": group_crosstalk,
+        "mode_groups": mode_groups,
     }
 
 
@@ -582,30 +554,27 @@ def save_prediction_diagnostics_multiwl(
 
             ax_label = fig.add_subplot(gs[0, 1 + 2 * li])
             ax_label.imshow(labels_per_wl[li], cmap="inferno")
-            ax_label.set_title(f"Label λ={wavelengths[li] * 1e9:.0f}nm",
-                               fontsize=10, fontweight="bold")
+            ax_label.set_title(f"Label λ={wavelengths[li] * 1e9:.0f}nm", fontsize=10, fontweight="bold")
             ax_label.axis("off")
 
             axI = fig.add_subplot(gs[0, 2 + 2 * li])
             I_li = I_pred[0, li].detach().cpu().numpy()
             axI.imshow(I_li, cmap="inferno")
-            axI.set_title(f"Pred λ={wavelengths[li] * 1e9:.0f}nm",
-                          fontsize=10, fontweight="bold")
+            axI.set_title(f"Pred λ={wavelengths[li] * 1e9:.0f}nm", fontsize=10, fontweight="bold")
             axI.axis("off")
 
             for (x0, x1, y0, y1) in wl_regions:
                 cx = (x0 + x1) / 2.0
                 cy = (y0 + y1) / 2.0
                 axI.add_patch(Circle((cx, cy), radius=detect_radius, linewidth=0.8,
-                                     edgecolor="cyan", facecolor="none",
-                                     linestyle=":", alpha=0.9))
+                                     edgecolor="cyan", facecolor="none", linestyle=":", alpha=0.9))
 
             I_bhw = I_pred[:, li].to(torch.float32)
             pred_energy_frac = region_energy_fractions(
                 I_bhw, wl_regions, detect_radius=detect_radius
             )[0].detach().cpu().numpy()
 
-            axb = fig.add_subplot(gs[1, 1 + 2 * li : 3 + 2 * li])
+            axb = fig.add_subplot(gs[1, 1 + 2 * li: 3 + 2 * li])
             idx = np.arange(num_modes)
             width = 0.35
             axb.bar(idx - width / 2, true_energy_frac, width, label="True", alpha=0.8)
@@ -646,7 +615,7 @@ def save_prediction_diagnostics_multiwl(
         for t in range(Lloc):
             offset = (t - (Lloc - 1) / 2.0) * bar_w
             ax_wl.bar(x_axis + offset, R[:, t], width=bar_w * 0.95, alpha=0.85,
-                      label=f"ROI@{wavelengths[t]*1e9:.0f}nm")
+                      label=f"ROI@{wavelengths[t] * 1e9:.0f}nm")
 
         ax_wl.set_ylim(0.0, 1.0)
         ax_wl.set_ylabel("Pred Energy Ratio\n(over ROI wavelength sets)")
@@ -654,12 +623,10 @@ def save_prediction_diagnostics_multiwl(
         ax_wl.set_xticklabels([f"{w * 1e9:.0f}" for w in wavelengths])
         ax_wl.set_xlabel("Source wavelength (nm)")
         ax_wl.grid(True, axis="y", alpha=0.25)
-        ax_wl.set_title("Predicted energy distribution of each source λ across wavelength-ROI sets",
-                        fontsize=11)
+        ax_wl.set_title("Predicted energy distribution of each source λ across wavelength-ROI sets", fontsize=11)
         ax_wl.legend(ncol=min(Lloc, 6), fontsize=9, loc="upper right")
 
-        fig.suptitle(f"MultiWL Prediction Analysis - Sample {si}",
-                     fontsize=14, fontweight="bold", y=0.98)
+        fig.suptitle(f"MultiWL Prediction Analysis - Sample {si}", fontsize=14, fontweight="bold", y=0.98)
         fig.tight_layout(rect=[0, 0.02, 1, 0.96])
 
         out_path = out_dir / f"{tag}_sample{si:04d}.png"
@@ -702,7 +669,8 @@ def build_mode_context(base_modes: np.ndarray, num_modes: int) -> dict:
 # ============================================================
 # Load eigenmodes
 # ============================================================
-eigenmodes_OM4 = load_complex_modes_from_mat("mmf_10modes_GRIN_176_PD1.2.mat", key="modes_field")
+_mat_path = _cli.mat_file if _cli.mat_file else "mmf_10modes_GRIN_176_PD1.2.mat"
+eigenmodes_OM4, _mode_info = load_complex_modes_from_mat(_mat_path, key="modes_field")
 print("Loaded modes shape:", eigenmodes_OM4.shape, "dtype:", eigenmodes_OM4.dtype)
 
 mode_context = build_mode_context(eigenmodes_OM4, num_modes)
@@ -715,18 +683,49 @@ base_phases = mode_context["base_phases"]
 # ============================================================
 # 生成多波长标签模板
 # ============================================================
-print(f"\n{'='*60}")
+print(f"\n{'=' * 60}")
 print(f"Generating MultiWL Labels: {num_modes} modes × {L} wavelengths = {num_modes * L} labels")
-print(f"{'='*60}")
+if label_config:
+    print(f"  label_type:  {label_config.get('label_type', 'modes')}")
+    print(f"  label_shape: {label_config.get('label_shape', 'circle')}")
+print(f"{'=' * 60}")
 
-mmf_label_patterns, evaluation_regions = generate_detector_patterns_multiwl(
-    H=layer_size, W=layer_size,
-    num_modes=num_modes, num_wavelengths=L,
-    radius=circle_focus_radius,
-    pattern_mode=label_pattern_mode,
-    show_debug=show_detection_overlap_debug,
-    margin_ratio=0.1,
-)
+if label_config:
+    # Use centralized label designer
+    from label_designer import generate_labels
+    try:
+        mmf_label_patterns, evaluation_regions, _per_label_radii = generate_labels(
+            out_size=out_size,
+            num_modes=num_modes,
+            num_wavelengths=L,
+            label_config=label_config,
+            modes_field=eigenmodes_OM4,
+            mode_info=_mode_info,
+            show_debug=show_detection_overlap_debug,
+            debug_save_path=str(RUN_ROOT / "debug_multiwl_labels.png"),
+        )
+        print(f"✔ Generated {len(evaluation_regions)} evaluation regions (via label_designer)")
+    except Exception as e:
+        print(f"[WARN] label_designer failed ({e}), falling back to circle mode")
+        label_config = None  # fall through to default
+
+if not label_config:
+    # Fallback: use inline function (backward compat). Only "circle" is supported here;
+    # other shapes require label_designer via label_config.
+    _pmode = label_pattern_mode if label_pattern_mode == "circle" else "circle"
+    if label_pattern_mode != "circle":
+        print(f"[WARN] label_pattern_mode='{label_pattern_mode}' not supported without label_config, "
+              f"falling back to 'circle'. Use Dataset & Label Designer to enable custom shapes.")
+    mmf_label_patterns, evaluation_regions = generate_detector_patterns_multiwl(
+        H=out_size,
+        W=out_size,
+        num_modes=num_modes,
+        num_wavelengths=L,
+        radius=circle_focus_radius,
+        pattern_mode=_pmode,
+        show_debug=show_detection_overlap_debug,
+        margin_ratio=margin_ratio,
+    )
 
 MMF_Label_data = torch.from_numpy(mmf_label_patterns).to(torch.float32)
 print(f"✔ Generated {len(evaluation_regions)} evaluation regions")
@@ -735,18 +734,18 @@ print(f"✔ Generated {len(evaluation_regions)} evaluation regions")
 if show_detection_overlap_debug:
     detection_debug_dir = RUN_ROOT / "detection_region_debug"
     detection_debug_dir.mkdir(parents=True, exist_ok=True)
-    overlap_map = np.zeros((layer_size, layer_size), dtype=np.float32)
+    overlap_map = np.zeros((out_size, out_size), dtype=np.float32)
     for (x0, x1, y0, y1) in evaluation_regions:
         overlap_map[y0:y1, x0:x1] += 1.0
     overlap_pixels = int(np.count_nonzero(overlap_map > 1.0 + 1e-6))
     max_overlap = float(overlap_map.max()) if overlap_map.size else 0.0
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-    axes[0].imshow(np.zeros((layer_size, layer_size), dtype=np.float32), cmap="Greys")
+    axes[0].imshow(np.zeros((out_size, out_size), dtype=np.float32), cmap="Greys")
     axes[0].set_title("MultiWL Detector Layout")
     axes[0].set_axis_off()
 
-    detect_radius_eval = int(detectsize)
+    detect_radius_eval = int(detectsize // 2)
     for idx_region, (x0, x1, y0, y1) in enumerate(evaluation_regions):
         mode_idx = idx_region // L
         wl_idx = idx_region % L
@@ -757,8 +756,7 @@ if show_detection_overlap_debug:
         cx = (x0 + x1) / 2.0
         cy = (y0 + y1) / 2.0
         axes[0].add_patch(Circle((cx, cy), radius=detect_radius_eval,
-                                linewidth=1.0, edgecolor=color,
-                                linestyle="--", fill=False))
+                                linewidth=1.0, edgecolor=color, linestyle="--", fill=False))
         axes[0].text(cx, cy, f"M{mode_idx}W{wl_idx}", ha='center', va='center',
                     color='white', fontsize=7,
                     bbox=dict(boxstyle='round', facecolor=color, alpha=0.7))
@@ -781,7 +779,7 @@ if show_detection_overlap_debug:
 
 
 # ============================================================
-# Dataset builders
+# Dataset builders (多波长版本)
 # ============================================================
 def build_eigenmode_dataset_multiwl() -> tuple[list[TensorDataset], dict]:
     datasets_per_wl = []
@@ -801,11 +799,13 @@ def build_eigenmode_dataset_multiwl() -> tuple[list[TensorDataset], dict]:
         complex_weights_ts, MMF_data_ts, num_samples, num_modes, field_size
     ).to(torch.complex64)
 
-    dummy_label = torch.zeros([1, layer_size, layer_size], dtype=torch.float32)
+    # ★ 修复：只 pad 输入场到 layer_size，不涉及 label
     images_prepared = []
     for i in range(num_samples):
-        img_i, _ = prepare_sample(image_data[i], dummy_label, layer_size)
-        images_prepared.append(img_i)
+        img_padded = pad_field_to_layer(image_data[i], layer_size)
+        if img_padded.ndim == 2:
+            img_padded = img_padded.unsqueeze(0)
+        images_prepared.append(img_padded.to(torch.complex64))
     image_tensor = torch.stack(images_prepared, dim=0)
 
     for wl_idx in range(L):
@@ -838,11 +838,13 @@ def build_superposition_dataset_multiwl(num_samples: int, rng_seed: int) -> tupl
         complex_weights_ts, MMF_data_ts, num_samples, num_modes, field_size
     ).to(torch.complex64)
 
-    dummy_label = torch.zeros([1, layer_size, layer_size], dtype=torch.float32)
+    # ★ 修复：只 pad 输入场到 layer_size，不涉及 label
     images_prepared = []
     for i in range(num_samples):
-        img_i, _ = prepare_sample(image_data[i], dummy_label, layer_size)
-        images_prepared.append(img_i)
+        img_padded = pad_field_to_layer(image_data[i], layer_size)
+        if img_padded.ndim == 2:
+            img_padded = img_padded.unsqueeze(0)
+        images_prepared.append(img_padded.to(torch.complex64))
     image_tensor = torch.stack(images_prepared, dim=0)
 
     datasets_per_wl = []
@@ -865,24 +867,18 @@ def build_superposition_dataset_multiwl(num_samples: int, rng_seed: int) -> tupl
 # Train/Eval loop
 # ============================================================
 all_losses: list[list[float]] = []
-metrics_by_wl: dict[int, list[dict]] = {int(li): [] for li in range(L)}
 
-# 🔧 容器都放在 num_layer 循环之外（之前位置错了，导致每层覆盖）
-snr_db_per_layer:           dict[int, np.ndarray] = {}   # (L,)
-iso_mean_per_layer:         dict[int, np.ndarray] = {}
-iso_wc_per_layer:           dict[int, np.ndarray] = {}
-crosstalk_per_layer:        dict[int, np.ndarray] = {}   # (L, M, M)
-target_ratio_per_layer:     dict[int, np.ndarray] = {}   # (L,)
-# 🆕 跨波长 isolation 容器
-iso_mean_allroi_per_layer:  dict[int, np.ndarray] = {}
-iso_wc_allroi_per_layer:    dict[int, np.ndarray] = {}
-crosstalk_full_per_layer:   dict[int, np.ndarray] = {}   # (L, M, M*L)
+comprehensive_metrics_per_layer: dict[int, dict] = {}
 
-detect_radius_eval = int(detectsize)
 
-for num_layer in num_layer_option:
+
+detect_radius_eval = int(detectsize // 2)
+
+global_t_start = time.time()
+
+for pass_idx, num_layer in enumerate(num_layer_option, start=1):
     run_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
-    print(f"\n{'='*70}\nTraining D2NNModelMultiWL with {num_layer} layers\n{'='*70}")
+    print(f"\n{'=' * 70}\nTraining D2NNModelMultiWL with {num_layer} layers\n{'=' * 70}")
 
     # 构建数据集
     if training_dataset_mode == "eigenmode":
@@ -915,9 +911,14 @@ for num_layer in num_layer_option:
         padding_ratio=padding_ratio,
         z_input_to_first=float(z_input_to_first),
         base_wavelength_idx=base_wavelength_idx,
+        out_size=out_size,
+        padding_ratio_out=padding_ratio_out,
     ).to(device)
 
-    # 训练
+    losses: list[float] = []
+    epoch_durations: list[float] = []
+    t0 = time.time()
+
     g = torch.Generator()
     g.manual_seed(SEED)
 
@@ -931,9 +932,14 @@ for num_layer in num_layer_option:
         lr=lr,
         device=device,
         seed=SEED,
-        scheduler_gamma=0.99,
+        scheduler_gamma=lr_gamma,
         stage_ratios=[0.25, 0.25, 0.25, 0.25],
         verbose=True,
+        pass_index=pass_idx,
+        total_passes=len(num_layer_option),
+        num_layers_in_model=num_layer,
+        global_t_start=global_t_start,
+        metrics_path=str(_METRICS_LOG),
     )
 
     losses = training_result['losses']
@@ -948,7 +954,7 @@ for num_layer in num_layer_option:
         losses=losses,
         epoch_durations=epoch_durations,
         out_dir=training_output_dir,
-        tag=f"staged_multiwl_m{num_modes}_L{L}_ls{layer_size}_nlayer{num_layer}_{run_tag}",
+        tag=f"multiwl_m{num_modes}_{L}wl_sp{wl_spacing_nm:.1f}nm_ls{layer_size}_{num_layer}L_{run_tag}",
         num_layers=num_layer,
     )
     print(f"✔ Training curves saved -> {train_logs['loss_plot']}")
@@ -960,34 +966,55 @@ for num_layer in num_layer_option:
 
     # checkpoint
     ckpt_dir = RUN_ROOT / "checkpoints"
-    ckpt_path = ckpt_dir / f"multiwl_{num_layer}layers_m{num_modes}_L{L}.pth"
+    ckpt_path = ckpt_dir / f"multiwl_{num_layer}L_m{num_modes}_{L}wl_{wl_start_nm:.0f}nm_sp{wl_spacing_nm:.1f}nm.pth"
     save_checkpoint_multiwl(
-        model, ckpt_path,
+        model,
+        ckpt_path,
         meta={
             "num_layers": int(num_layer),
             "layer_size": int(layer_size),
+            "field_size": int(field_size),
             "num_modes": int(num_modes),
             "num_wavelengths": int(L),
             "wavelengths": wavelengths.astype(np.float32),
+            "base_wavelength_idx": int(base_wavelength_idx),
+            "z_layers": float(z_layers),
+            "z_prop": float(z_prop),
+            "z_input_to_first": float(z_input_to_first),
+            "pixel_size": float(pixel_size),
+            "padding_ratio": float(padding_ratio),
+            "out_size": int(out_size),
+            "padding_ratio_out": float(padding_ratio_out),
+            "wl_start_nm": float(wl_start_nm),
+            "wl_spacing_nm": float(wl_spacing_nm),
+            "circle_focus_radius": int(circle_focus_radius),
+            "margin_ratio": float(margin_ratio),
+            "phase_option": int(phase_option),
+            "circle_detectsize": int(circle_detectsize),
             "total_training_time_sec": float(total_time),
+            **({"label_config": label_config} if label_config else {}),
         },
     )
     print("✔ Checkpoint saved ->", ckpt_path)
 
-    # phase masks
+    # 相位掩模
     phase_masks = extract_phase_masks_multiwl(model)
     if phase_masks:
-        pm_dir = RUN_ROOT / "phase_masks" / f"L{num_layer}_{run_tag}"
-        pm_dir.mkdir(parents=True, exist_ok=True)
-        pm_mat = pm_dir / "phase_masks.mat"
+        pm_dir = RUN_ROOT / "phase_masks" / f"{num_layer}L_{L}wl_{wl_start_nm:.0f}nm_sp{wl_spacing_nm:.1f}nm"
+        pm_mat = pm_dir / f"phase_masks_{num_layer}L_{L}wl_{wl_start_nm:.0f}nm.mat"
+        base_name=f"mask_{num_layer}L_{L}wl_{wl_start_nm:.0f}nm_sp{wl_spacing_nm:.1f}nm"
+        pm_dir.mkdir(parents=True, exist_ok=True)  
         savemat(str(pm_mat), {"phase_masks": np.stack(phase_masks, axis=0).astype(np.float32)})
         print(f"✔ Phase masks saved -> {pm_mat}")
 
         png_paths = visualize_phase_masks(
-            phase_masks, out_dir=pm_dir,
-            base_name=f"phase_mask_L{num_layer}",
-            save_degree=False, dpi=300,
-            cmap="twilight", show_stats=True,
+            phase_masks,
+            out_dir=pm_dir,
+            base_name=base_name,
+            save_degree=False,
+            dpi=300,
+            cmap="twilight",
+            show_stats=True,
         )
         print(f"✔ Generated {len(png_paths)} phase mask PNGs -> {pm_dir}")
 
@@ -1009,349 +1036,347 @@ for num_layer in num_layer_option:
     if diag_paths:
         print(f"✔ Prediction diagnostics ({len(diag_paths)}) -> {diag_paths[0].parent}")
 
-    # 🔧 评估代码块从 if diag_paths: 中移出，独立运行
-    # ---- 评估每个波长（amp_err / cc_amp + SNR / iso same-λ + iso all-ROI + crosstalk）----
-    snr_db_arr           = np.full(L, np.nan, dtype=np.float64)
-    iso_mean_arr         = np.full(L, np.nan, dtype=np.float64)
-    iso_wc_arr           = np.full(L, np.nan, dtype=np.float64)
-    cm_stack             = np.full((L, num_modes, num_modes), np.nan, dtype=np.float64)
-    # 🆕 全 ROI 指标
-    iso_mean_allroi_arr  = np.full(L, np.nan, dtype=np.float64)
-    iso_wc_allroi_arr    = np.full(L, np.nan, dtype=np.float64)
-    ct_full_stack        = np.full((L, num_modes, num_modes * L), np.nan, dtype=np.float64)
+    # ============================================================
+    # Per-layer propagation slices (multi-wavelength)
+    # ============================================================
+    slice_dir = RUN_ROOT / "propagation_slices" / f"L{num_layer}_{run_tag}"
+    slice_dir.mkdir(parents=True, exist_ok=True)
 
-    for li in range(L):
-        test_loader_wl = DataLoader(test_datasets_per_wl[li], batch_size=batch_size, shuffle=False)
+    eigen_ds = test_datasets_per_wl[0]
+    n_modes_to_dump = min(num_modes, len(eigen_ds))
 
-        metrics = evaluate_spot_metrics_multiwl(
-            model, test_loader_wl,
-            device=device,
-            evaluation_regions=evaluation_regions,
-            detect_radius=detect_radius_eval,
-            wl_idx=li, L=L, num_modes=num_modes,
+    for mode_idx in range(n_modes_to_dump):
+        img_complex, _label_img, _amp = eigen_ds[mode_idx]
+        if img_complex.ndim == 3:
+            eigen_field = img_complex.squeeze(0)
+        else:
+            eigen_field = img_complex
+
+        info = capture_eigenmode_propagation_multiwl(
+            model,
+            eigen_field,
+            mode_index=mode_idx,
+            layer_size=layer_size,
+            z_input_to_first=float(z_input_to_first),
+            z_layers=float(z_layers),
+            z_prop=float(z_prop),
+            pixel_size=float(pixel_size),
+            wavelengths=wavelengths,
+            output_dir=slice_dir,
+            tag=f"L{num_layer}_mode{mode_idx+1}",
+            base_wavelength_idx=base_wavelength_idx,
+            fractions_between_layers=tuple(
+                (1/4, 1/2, 3/4) for _ in range(num_layer)
+            ),
+            output_fractions=(0.2, 0.4, 0.6, 0.8),
+            out_size=out_size,
+            padding_ratio_out=padding_ratio_out,
         )
-        cc_mean = float(np.nanmean(metrics["cc_recon_amp"]))
-        cc_std  = float(np.nanstd(metrics["cc_recon_amp"]))
+        print(f"  ✔ mode {mode_idx+1} slices -> {info['fig_path']}")
+        print(f"  ✔ mode {mode_idx+1} .mat   -> {info['mat_path']}")
 
-        m_extra = evaluate_snr_isolation_crosstalk_multiwl(
-            model, test_loader_wl,
-            device=device,
-            evaluation_regions=evaluation_regions,
-            detect_radius=detect_radius_eval,
-            wl_idx=li, L=L, num_modes=num_modes,
-        )
-        snr_db_arr[li]          = m_extra["snr_db_full"]
-        iso_mean_arr[li]        = m_extra["isolation_db_mean"]
-        iso_wc_arr[li]          = m_extra["isolation_db_wc"]
-        cm_stack[li]            = m_extra["crosstalk_matrix"]
-        # 🆕 把全 ROI 指标真正赋值进数组
-        iso_mean_allroi_arr[li] = m_extra["isolation_db_mean_allroi"]
-        iso_wc_allroi_arr[li]   = m_extra["isolation_db_wc_allroi"]
-        ct_full_stack[li]       = m_extra["crosstalk_matrix_full"]
-
-        delta = iso_mean_arr[li] - iso_mean_allroi_arr[li]
-        print(
-            f"[Metrics | {num_layer} layers | λ_idx={li} | λ={wavelengths[li]*1e9:.1f} nm] "
-            f"amp_err={metrics['avg_amplitudes_diff']:.4f}, "
-            f"rel={metrics['avg_relative_amp_err']:.4f}, "
-            f"cc={cc_mean:.4f}±{cc_std:.4f}, "
-            f"SNR={snr_db_arr[li]:.2f}dB, "
-            f"iso_sameWL={iso_mean_arr[li]:.2f}dB, "
-            f"iso_allROI={iso_mean_allroi_arr[li]:.2f}dB, "
-            f"Δ(cross-WL leak)={delta:.2f}dB"
-        )
-
-        metrics_by_wl[int(li)].append({
-            "num_layers": int(num_layer),
-            **metrics,
-            "snr_db_full":              float(snr_db_arr[li]),
-            "isolation_db_mean":        float(iso_mean_arr[li]),
-            "isolation_db_wc":          float(iso_wc_arr[li]),
-            "isolation_db_mean_allroi": float(iso_mean_allroi_arr[li]),
-            "isolation_db_wc_allroi":   float(iso_wc_allroi_arr[li]),
-        })
-
-    # 🔧 dict 赋值移到 wavelength 循环之外（每层只赋值一次）
-    snr_db_per_layer[int(num_layer)]          = snr_db_arr
-    iso_mean_per_layer[int(num_layer)]        = iso_mean_arr
-    iso_wc_per_layer[int(num_layer)]          = iso_wc_arr
-    crosstalk_per_layer[int(num_layer)]       = cm_stack
-    iso_mean_allroi_per_layer[int(num_layer)] = iso_mean_allroi_arr
-    iso_wc_allroi_per_layer[int(num_layer)]   = iso_wc_allroi_arr
-    crosstalk_full_per_layer[int(num_layer)]  = ct_full_stack
-
-    # ===== 目标波长 ROI 比例（一次性算全波长）=====
-    test_loader_any = DataLoader(test_datasets_per_wl[0], batch_size=batch_size, shuffle=False)
-    wl_ratio = evaluate_target_wl_over_all_wl_roi_ratio(
-        model, test_loader_any,
-        device=device,
-        evaluation_regions=evaluation_regions,
+    # ============================================================
+    # Metrics: SNR / Isolation / Crosstalk / Insertion Loss
+    # ============================================================
+    comp_metrics = evaluate_multiwl_comprehensive_metrics(
+        model,
+        evaluation_regions,
         detect_radius=detect_radius_eval,
-        L=L, num_modes=num_modes,
+        device=device,
+        num_modes=num_modes,
+        num_wavelengths=L,
+        wavelengths_m=wavelengths,
+        mmf_modes=MMF_data_ts,
+        layer_size=layer_size,
     )
-    target_ratio_per_layer[int(num_layer)] = wl_ratio["ratio_per_wl"]
+    comprehensive_metrics_per_layer[int(num_layer)] = comp_metrics    
     print(
-        f"[TargetWL/AllWL ROI | {num_layer} layers] "
-        f"mean={wl_ratio['ratio_mean']:.6f}, per_wl={wl_ratio['ratio_per_wl']}"
+        f"\n[{num_layer} layers] "
+        f"SNR={comp_metrics['snr_db_mean']:.2f} dB, "
+        f"Mode Iso={comp_metrics['mode_isolation_db_mean']:.2f} dB, "
+        f"WL Iso={comp_metrics['wavelength_isolation_db_mean']:.2f} dB, "
+        f"IL={comp_metrics['insertion_loss_db_mean']:.2f} dB"
     )
+
+    # ============================================================
+    # Group Isolation (mode_groups label)
+    # ============================================================
+    if label_config and label_config.get("label_type") == "mode_groups":
+        from label_designer import _groups_from_mode_info as _gfi
+        _mg = label_config.get("mode_groups")
+        if _mg is None and _mode_info is not None:
+            _mg = _gfi(_mode_info, num_modes)
+        if _mg:
+            print(f"\n--- Group Isolation ({len(_mg)} groups) ---")
+            group_metrics = evaluate_group_isolation_db(
+                model=model,
+                mode_groups=_mg,
+                evaluation_regions=evaluation_regions,
+                detect_radius=detect_radius_eval,
+                num_modes=num_modes,
+                num_wavelengths=L,
+                wavelengths_m=wavelengths,
+                mmf_modes=MMF_data_ts,
+                layer_size=layer_size,
+                device=device,
+            )
+            comprehensive_metrics_per_layer[int(num_layer)]["group_isolation"] = group_metrics
+            print(f"  Mean Group Isolation: {group_metrics['mean_db']:.2f} dB")
+            for wl_idx in range(L):
+                print(f"  λ={wavelengths[wl_idx]*1e9:.1f} nm: "
+                      f"{10*np.log10(np.clip(np.diag(group_metrics['group_crosstalk_matrix'][wl_idx]), 1e-6, None))}")
+
+    # 每层追加写一行JSON，供 batch_train_wl.py 收集
+    try:
+        _summary_log = RUN_ROOT / "logs" / "summary_metrics_wl.jsonl"
+        _summary_log.parent.mkdir(parents=True, exist_ok=True)
+        with open(_summary_log, "a") as _sf:
+            _sf.write(json.dumps({
+                "num_modes": int(num_modes),
+                "num_layers": int(num_layer),
+                "snr_db_mean": float(comp_metrics["snr_db_mean"]),
+                "mode_isolation_db_mean": float(comp_metrics["mode_isolation_db_mean"]),
+                "target_all_roi_ratio_mean": float(comp_metrics["target_all_roi_ratio_mean"]),
+                "throughput_mean": float(np.mean(comp_metrics["throughput_per_mode"])),
+            }) + "\n")
+    except Exception as _e:
+        print(f"WARN: write summary_metrics_wl.jsonl failed: {_e}")
 
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
 
-print("\n" + "="*70)
+print("\n" + "=" * 70)
 print("All training completed!")
-print("="*70)
+print("=" * 70)
 
 
 # ============================================================
-# 保存指标分析: 每个 metric 一张图，每张图里 L 条曲线
+# 保存指标分析
 # ============================================================
 metrics_dir = RUN_ROOT / "metrics_analysis"
 metrics_dir.mkdir(parents=True, exist_ok=True)
 tag = datetime.now().strftime("%Y%m%d_%H%M%S")
 
-sorted_layers = sorted(snr_db_per_layer.keys())
-layer_counts  = np.asarray(sorted_layers, dtype=np.int32)
-NL = len(layer_counts)
+sorted_layers = sorted(comprehensive_metrics_per_layer.keys())
 
-def _collect_per_wl(field_extractor) -> np.ndarray:
-    M = np.full((NL, L), np.nan, dtype=np.float64)
-    for li in range(L):
-        mlist = metrics_by_wl.get(int(li), [])
-        mlist_sorted = sorted(mlist, key=lambda d: d["num_layers"])
-        for i, m in enumerate(mlist_sorted):
-            if i < NL:
-                M[i, li] = field_extractor(m)
-    return M
+if len(sorted_layers) == 0:
+    print("⚠ No metrics were computed! Check that training loop completed.")
+else:
+    layer_counts = np.asarray(sorted_layers, dtype=np.int32)
 
-M_amp_err     = _collect_per_wl(lambda m: float(m["avg_amplitudes_diff"]))
-M_rel_err     = _collect_per_wl(lambda m: float(m["avg_relative_amp_err"]))
-M_cc_mean     = _collect_per_wl(lambda m: float(np.nanmean(m["cc_recon_amp"])))
-M_cc_std      = _collect_per_wl(lambda m: float(np.nanstd (m["cc_recon_amp"])))
-M_snr_db      = np.vstack([snr_db_per_layer[nl]      for nl in sorted_layers])
-M_iso_mean    = np.vstack([iso_mean_per_layer[nl]    for nl in sorted_layers])
-M_iso_wc      = np.vstack([iso_wc_per_layer[nl]      for nl in sorted_layers])
-M_target_wl   = np.vstack([target_ratio_per_layer[nl] for nl in sorted_layers])
-CT_4d         = np.stack ([crosstalk_per_layer[nl]   for nl in sorted_layers], axis=0)
-# 🆕 全 ROI 矩阵
-M_iso_mean_all = np.vstack([iso_mean_allroi_per_layer[nl] for nl in sorted_layers])
-M_iso_wc_all   = np.vstack([iso_wc_allroi_per_layer[nl]   for nl in sorted_layers])
-CT_full_4d     = np.stack ([crosstalk_full_per_layer[nl]  for nl in sorted_layers], axis=0)
+    # ---- 汇总核心指标 ----
+    snr_mean_arr = np.array([comprehensive_metrics_per_layer[nl]["snr_db_mean"] for nl in sorted_layers])
+    mode_iso_arr = np.array([comprehensive_metrics_per_layer[nl]["mode_isolation_db_mean"] for nl in sorted_layers])
+    wl_iso_arr = np.array([comprehensive_metrics_per_layer[nl]["wavelength_isolation_db_mean"] for nl in sorted_layers])
+    target_all_roi_db_arr = np.array([
+        float(np.mean(comprehensive_metrics_per_layer[nl]["target_all_roi_db"]))
+        for nl in sorted_layers
+    ])
+    il_arr = np.array([comprehensive_metrics_per_layer[nl]["insertion_loss_db_mean"] for nl in sorted_layers])
 
-wl_nm     = (wavelengths * 1e9).astype(np.float64)
-wl_labels = [f"{w:.0f} nm" for w in wl_nm]
-cmap_wl   = plt.cm.viridis(np.linspace(0.15, 0.85, L))
+    # ---- 5-panel 汇总图 ----
+    fig, axes = plt.subplots(2, 3, figsize=(16, 9))
 
+    # (0,0) SNR
+    axes[0, 0].plot(layer_counts, snr_mean_arr, marker="o", color="tab:blue", linewidth=2)
+    axes[0, 0].set_title("SNR (dB)")
+    axes[0, 0].set_xlabel("Layers"); axes[0, 0].set_ylabel("dB")
+    axes[0, 0].grid(True, alpha=0.3); axes[0, 0].set_xticks(layer_counts)
+    for x, y in zip(layer_counts, snr_mean_arr):
+        if np.isfinite(y):
+            axes[0, 0].annotate(f"{y:.2f}", (x, y), textcoords="offset points",
+                                xytext=(0, 8), ha="center", fontsize=9)
 
-def _save_single_metric(fname_stem: str, ylabel: str, title: str, plot_fn) -> Path:
-    fig, ax = plt.subplots(figsize=(7.5, 4.5))
-    plot_fn(ax)
-    ax.set_xlabel("Number of layers")
-    ax.set_ylabel(ylabel)
-    ax.set_xticks(layer_counts)
-    ax.set_title(title)
-    ax.grid(True, alpha=0.3)
-    ax.legend(loc="best", fontsize=9)
-    fig.tight_layout()
-    out = metrics_dir / f"{fname_stem}_{tag}.png"
-    fig.savefig(out, dpi=300, bbox_inches="tight")
+    # (0,1) 三维 Isolation 合并对比
+    axes[0, 1].plot(layer_counts, mode_iso_arr, marker="o", color="tab:green",
+                    linewidth=2, label="① Same-λ Mode Iso")
+    axes[0, 1].plot(layer_counts, wl_iso_arr, marker="s", linestyle="--", color="tab:orange",
+                    linewidth=2, label="② Same-Mode WL Iso")
+    axes[0, 1].plot(layer_counts, target_all_roi_db_arr, marker="^", linestyle=":",
+                    color="tab:purple", linewidth=2, label="③ Target/All ROI")
+    axes[0, 1].set_title("Three Isolation Dimensions (dB)")
+    axes[0, 1].set_xlabel("Layers"); axes[0, 1].set_ylabel("dB")
+    axes[0, 1].legend(fontsize=9); axes[0, 1].grid(True, alpha=0.3)
+    axes[0, 1].set_xticks(layer_counts)
+
+    # (0,2) Insertion Loss
+    axes[0, 2].plot(layer_counts, il_arr, marker="o", color="tab:red", linewidth=2)
+    axes[0, 2].set_title("Insertion Loss (dB)")
+    axes[0, 2].set_xlabel("Layers"); axes[0, 2].set_ylabel("dB")
+    axes[0, 2].grid(True, alpha=0.3); axes[0, 2].set_xticks(layer_counts)
+    for x, y in zip(layer_counts, il_arr):
+        if np.isfinite(y):
+            axes[0, 2].annotate(f"{y:.2f}", (x, y), textcoords="offset points",
+                                xytext=(0, 8), ha="center", fontsize=9)
+
+    # (1,0) Crosstalk heatmap (mode, last layer)
+    best_nl = sorted_layers[-1]
+    ct_mat = comprehensive_metrics_per_layer[best_nl]["crosstalk_matrix_per_wl"]  # (L, M, M)
+    ct_mean = ct_mat.mean(axis=0)
+    ct_db = 10.0 * np.log10(np.clip(ct_mean, 1e-6, None))
+    im = axes[1, 0].imshow(ct_db, cmap="magma", vmin=-30, vmax=0)
+    axes[1, 0].set_title(f"Mode Crosstalk (dB) — {best_nl} layers")
+    axes[1, 0].set_xlabel("ROI mode"); axes[1, 0].set_ylabel("Input mode")
+    axes[1, 0].set_xticks(range(num_modes)); axes[1, 0].set_yticks(range(num_modes))
+    fig.colorbar(im, ax=axes[1, 0], fraction=0.046, pad=0.04)
+    for r in range(num_modes):
+        for c in range(num_modes):
+            axes[1, 0].text(c, r, f"{ct_db[r, c]:.0f}", ha="center", va="center",
+                            color="white" if ct_db[r, c] < -15 else "black", fontsize=9)
+
+    # (1,1) Wavelength crosstalk heatmap (last layer, mode 0)
+    ct_wl = comprehensive_metrics_per_layer[best_nl]["crosstalk_matrix_wl"]  # (M, L, L)
+    ct_wl_mean = ct_wl.mean(axis=0)  # 跨 mode 平均 (L, L)
+    ct_wl_db = 10.0 * np.log10(np.clip(ct_wl_mean, 1e-6, None))
+    wl_nm = (wavelengths * 1e9).astype(np.float64)
+    im2 = axes[1, 1].imshow(ct_wl_db, cmap="magma", vmin=-30, vmax=0)
+    axes[1, 1].set_title(f"WL Crosstalk (dB) — {best_nl} layers")
+    axes[1, 1].set_xlabel("Target λ"); axes[1, 1].set_ylabel("Source λ")
+    axes[1, 1].set_xticks(range(L))
+    axes[1, 1].set_xticklabels([f"{w:.0f}" for w in wl_nm], fontsize=8)
+    axes[1, 1].set_yticks(range(L))
+    axes[1, 1].set_yticklabels([f"{w:.0f}" for w in wl_nm], fontsize=8)
+    fig.colorbar(im2, ax=axes[1, 1], fraction=0.046, pad=0.04)
+    for r in range(L):
+        for c in range(L):
+            axes[1, 1].text(c, r, f"{ct_wl_db[r, c]:.0f}", ha="center", va="center",
+                            color="white" if ct_wl_db[r, c] < -15 else "black", fontsize=9)
+
+    # (1,2) Target/All ROI per mode (bar chart, last layer)
+    tar_ratio = comprehensive_metrics_per_layer[best_nl]["target_all_roi_ratio"]  # (M,)
+    axes[1, 2].bar(range(num_modes), tar_ratio, color="tab:purple", alpha=0.8)
+    axes[1, 2].set_xticks(range(num_modes))
+    axes[1, 2].set_xticklabels([f"M{m+1}" for m in range(num_modes)])
+    axes[1, 2].set_ylabel("Target / All ROI")
+    axes[1, 2].set_title(f"Target/All ROI — {best_nl} layers")
+    axes[1, 2].set_ylim(0, 1.05)
+    axes[1, 2].axhline(float(np.mean(tar_ratio)), color="red", linestyle="--",
+                        label=f"mean={float(np.mean(tar_ratio)):.4f}")
+    axes[1, 2].legend(fontsize=9)
+    axes[1, 2].grid(axis="y", alpha=0.3)
+
+    fig.suptitle("Core Metrics vs. Number of Layers", fontsize=14, fontweight="bold")
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    summary_path = metrics_dir / f"core_metrics_summary_{tag}.png"
+    fig.savefig(summary_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
-    print(f"  ✔ {ylabel:<32s} -> {out}")
-    return out
+    print(f"✔ Core metrics summary -> {summary_path}")
 
-# 1) avg_amp_error
-_save_single_metric(
-    "metric_avg_amp_error", "avg_amp_error",
-    "Average amplitude error vs. layers",
-    lambda ax: [ax.plot(layer_counts, M_amp_err[:, li], marker="o",
-                        color=cmap_wl[li], label=wl_labels[li]) for li in range(L)],
-)
+    # ============================================================
+    # 单独折线图（每个指标一张大图）
+    # ============================================================
 
-# 2) avg_relative_amp_error
-_save_single_metric(
-    "metric_avg_relative_amp_error", "avg_relative_amp_error",
-    "Average relative amplitude error vs. layers",
-    lambda ax: [ax.plot(layer_counts, M_rel_err[:, li], marker="o",
-                        color=cmap_wl[li], label=wl_labels[li]) for li in range(L)],
-)
+    # 1. SNR
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    ax.plot(layer_counts, snr_mean_arr, marker="o", color="tab:red", linewidth=2, markersize=8)
+    ax.set_xlabel("Number of Layers", fontsize=12)
+    ax.set_ylabel("SNR (dB)", fontsize=12)
+    ax.set_title("Signal-to-Noise Ratio vs. Layer Count", fontsize=13)
+    ax.set_xticks(layer_counts); ax.grid(True, alpha=0.3, linestyle="--")
+    for x, y in zip(layer_counts, snr_mean_arr):
+        if np.isfinite(y):
+            ax.annotate(f"{y:.2f} dB", (x, y), textcoords="offset points",
+                        xytext=(0, 10), ha="center", fontsize=10, color="tab:red")
+    fig.tight_layout()
+    fig.savefig(metrics_dir / f"metric_snr_db_{tag}.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print(f"  ✔ SNR line chart saved")
 
-# 3) cc_amp
-_save_single_metric(
-    "metric_cc_amp", "cc_amp mean ± std",
-    "Reconstruction amplitude correlation vs. layers",
-    lambda ax: [ax.errorbar(layer_counts, M_cc_mean[:, li], yerr=M_cc_std[:, li],
-                            marker="o", capsize=3, color=cmap_wl[li],
-                            label=wl_labels[li]) for li in range(L)],
-)
+    # 2. Same-λ Mode Isolation (同波长内的 isolation)
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    ax.plot(layer_counts, mode_iso_arr, marker="o", color="tab:green", linewidth=2, markersize=8)
+    ax.set_xlabel("Number of Layers", fontsize=12)
+    ax.set_ylabel("Mode Isolation (dB)", fontsize=12)
+    ax.set_title("Same-Wavelength Mode Isolation vs. Layer Count\n"
+                 r"$10\log_{10}\left(\frac{E[m,l,m]}{\sum_{j\neq m} E[m,l,j]}\right)$",
+                 fontsize=12)
+    ax.set_xticks(layer_counts); ax.grid(True, alpha=0.3, linestyle="--")
+    for x, y in zip(layer_counts, mode_iso_arr):
+        if np.isfinite(y):
+            ax.annotate(f"{y:.2f} dB", (x, y), textcoords="offset points",
+                        xytext=(0, 10), ha="center", fontsize=10, color="tab:green")
+    fig.tight_layout()
+    fig.savefig(metrics_dir / f"metric_mode_isolation_db_{tag}.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print(f"  ✔ Same-λ Mode Isolation line chart saved")
 
-# 4) SNR
-_save_single_metric(
-    "metric_snr_full_db", "SNR_full (dB)",
-    "Signal containment (dB) vs. layers",
-    lambda ax: [ax.plot(layer_counts, M_snr_db[:, li], marker="o",
-                        color=cmap_wl[li], label=wl_labels[li]) for li in range(L)],
-)
+    # 3. Same-Mode Wavelength Isolation (同 mode 内的 isolation)
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    ax.plot(layer_counts, wl_iso_arr, marker="s", color="tab:orange", linewidth=2, markersize=8)
+    ax.set_xlabel("Number of Layers", fontsize=12)
+    ax.set_ylabel("Wavelength Isolation (dB)", fontsize=12)
+    ax.set_title("Same-Mode Wavelength Isolation vs. Layer Count\n"
+                 r"$10\log_{10}\left(\frac{E[m,l,m]}{\sum_{l'\neq l} E[m,l',m]}\right)$",
+                 fontsize=12)
+    ax.set_xticks(layer_counts); ax.grid(True, alpha=0.3, linestyle="--")
+    for x, y in zip(layer_counts, wl_iso_arr):
+        if np.isfinite(y):
+            ax.annotate(f"{y:.2f} dB", (x, y), textcoords="offset points",
+                        xytext=(0, 10), ha="center", fontsize=10, color="tab:orange")
+    fig.tight_layout()
+    fig.savefig(metrics_dir / f"metric_wl_isolation_db_{tag}.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print(f"  ✔ Same-Mode WL Isolation line chart saved")
 
-# 5) Isolation mean (same-λ)
-_save_single_metric(
-    "metric_isolation_db_mean", "Isolation mean (same-λ, dB)",
-    "Mode isolation (mean, same wavelength) vs. layers",
-    lambda ax: [ax.plot(layer_counts, M_iso_mean[:, li], marker="o",
-                        color=cmap_wl[li], label=wl_labels[li]) for li in range(L)],
-)
+    # 4. Target / All ROI Isolation
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    ax.plot(layer_counts, target_all_roi_db_arr, marker="^", color="tab:purple",
+            linewidth=2, markersize=8)
+    ax.set_xlabel("Number of Layers", fontsize=12)
+    ax.set_ylabel("Target/All ROI (dB)", fontsize=12)
+    ax.set_title("Target vs. All ROI Isolation vs. Layer Count\n"
+                 r"$10\log_{10}\left(\frac{E_{target}}{E_{all} - E_{target}}\right)$",
+                 fontsize=12)
+    ax.set_xticks(layer_counts); ax.grid(True, alpha=0.3, linestyle="--")
+    for x, y in zip(layer_counts, target_all_roi_db_arr):
+        if np.isfinite(y):
+            ax.annotate(f"{y:.2f} dB", (x, y), textcoords="offset points",
+                        xytext=(0, 10), ha="center", fontsize=10, color="tab:purple")
+    fig.tight_layout()
+    fig.savefig(metrics_dir / f"metric_target_all_roi_db_{tag}.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print(f"  ✔ Target/All ROI Isolation line chart saved")
 
-# 6) Isolation worst-case (same-λ)
-_save_single_metric(
-    "metric_isolation_db_worst", "Isolation worst-case (same-λ, dB)",
-    "Mode isolation (worst-case, same wavelength) vs. layers",
-    lambda ax: [ax.plot(layer_counts, M_iso_wc[:, li], marker="s", linestyle="--",
-                        color=cmap_wl[li], label=wl_labels[li]) for li in range(L)],
-)
+    # 5. Insertion Loss
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    ax.plot(layer_counts, il_arr, marker="o", color="tab:cyan", linewidth=2, markersize=8)
+    ax.set_xlabel("Number of Layers", fontsize=12)
+    ax.set_ylabel("Insertion Loss (dB)", fontsize=12)
+    ax.set_title("Insertion Loss vs. Layer Count\n"
+                 r"$\mathrm{IL} = -10\log_{10}(E_{out}/E_{in})$", fontsize=12)
+    ax.set_xticks(layer_counts); ax.grid(True, alpha=0.3, linestyle="--")
+    for x, y in zip(layer_counts, il_arr):
+        if np.isfinite(y):
+            ax.annotate(f"{y:.2f} dB", (x, y), textcoords="offset points",
+                        xytext=(0, 10), ha="center", fontsize=10, color="tab:cyan")
+    fig.tight_layout()
+    fig.savefig(metrics_dir / f"metric_insertion_loss_db_{tag}.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print(f"  ✔ Insertion Loss line chart saved")
 
-# 7) target_wl_over_all_wl_roi
-_save_single_metric(
-    "metric_target_wl_ratio", "TargetWL / AllWL (ROI)",
-    "Wavelength-demux ratio vs. layers",
-    lambda ax: [ax.plot(layer_counts, M_target_wl[:, li], marker="o",
-                        color=cmap_wl[li], label=wl_labels[li]) for li in range(L)],
-)
-
-# 🆕 8) Isolation mean (all-ROI) — 真正惩罚跨波长串扰
-_save_single_metric(
-    "metric_isolation_db_mean_allroi", "Isolation mean (all-ROI, dB)",
-    "Mode isolation (mean, all wavelengths) vs. layers",
-    lambda ax: [ax.plot(layer_counts, M_iso_mean_all[:, li], marker="o",
-                        color=cmap_wl[li], label=wl_labels[li]) for li in range(L)],
-)
-
-# 🆕 9) Isolation worst-case (all-ROI)
-_save_single_metric(
-    "metric_isolation_db_wc_allroi", "Isolation worst-case (all-ROI, dB)",
-    "Mode isolation (worst-case, all wavelengths) vs. layers",
-    lambda ax: [ax.plot(layer_counts, M_iso_wc_all[:, li], marker="s", linestyle="--",
-                        color=cmap_wl[li], label=wl_labels[li]) for li in range(L)],
-)
-
-# 🆕 10) Same-λ vs all-ROI 对比（gap = 跨波长串扰）
-fig, ax = plt.subplots(figsize=(7.5, 4.5))
-for li in range(L):
-    ax.plot(layer_counts, M_iso_mean[:, li],     marker="o",
-            color=cmap_wl[li], label=f"{wl_labels[li]} same-λ")
-    ax.plot(layer_counts, M_iso_mean_all[:, li], marker="x", linestyle="--",
-            color=cmap_wl[li], label=f"{wl_labels[li]} all-ROI")
-ax.set_xlabel("Number of layers")
-ax.set_ylabel("Isolation mean (dB)")
-ax.set_xticks(layer_counts)
-ax.grid(True, alpha=0.3)
-ax.legend(loc="best", fontsize=8, ncol=2)
-ax.set_title("Same-wavelength vs. all-ROI isolation\n(gap = cross-wavelength crosstalk)")
-fig.tight_layout()
-iso_compare_path = metrics_dir / f"metric_isolation_compare_{tag}.png"
-fig.savefig(iso_compare_path, dpi=300, bbox_inches="tight")
-plt.close(fig)
-print(f"  ✔ Same-λ vs all-ROI 对比图           -> {iso_compare_path}")
-
-# ---- 汇总 .mat ----
-metrics_mat_path = metrics_dir / f"metrics_vs_layers_{tag}.mat"
-savemat(str(metrics_mat_path), {
-    "layers":                     layer_counts.astype(np.float64),
-    "wavelengths_m":              wavelengths.astype(np.float64),
-    "wavelengths_nm":             wl_nm,
-    "avg_amp_error":              M_amp_err,
-    "avg_relative_amp_error":     M_rel_err,
-    "cc_amp_mean":                M_cc_mean,
-    "cc_amp_std":                 M_cc_std,
-    "snr_db_full":                M_snr_db,
-    "isolation_db_mean":          M_iso_mean,
-    "isolation_db_worst":         M_iso_wc,
-    "isolation_db_mean_allroi":   M_iso_mean_all,    # 🆕
-    "isolation_db_worst_allroi":  M_iso_wc_all,      # 🆕
-    "target_wl_ratio":            M_target_wl,
-    "crosstalk_matrices":         CT_4d,             # (NL, L, M, M)
-    "crosstalk_matrices_full":    CT_full_4d,        # (NL, L, M, M*L) 🆕
-})
-print(f"  ✔ Metrics .mat -> {metrics_mat_path}")
-
-# ---- Crosstalk 热力图 (same-λ): 每 (num_layer, wavelength) 一张 ----
-ct_dir = metrics_dir / "crosstalk_heatmaps"
-ct_dir.mkdir(parents=True, exist_ok=True)
-for li_idx, n_layer in enumerate(layer_counts):
-    for wl_idx in range(L):
-        mat = CT_4d[li_idx, wl_idx]
-        mat_db = 10.0 * np.log10(np.clip(mat, 1e-6, None))
-
-        # linear
-        fig, ax = plt.subplots(figsize=(5.5, 5))
-        im = ax.imshow(mat, cmap="viridis", vmin=0, vmax=1)
-        ax.set_title(f"Crosstalk (linear) — {n_layer} layers, λ={wl_nm[wl_idx]:.0f}nm")
-        ax.set_xlabel("Detector index"); ax.set_ylabel("Input mode index")
-        ax.set_xticks(range(num_modes)); ax.set_yticks(range(num_modes))
-        fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04, label="energy fraction")
-        for r in range(num_modes):
-            for c in range(num_modes):
-                v = mat[r, c]
-                if np.isfinite(v):
-                    ax.text(c, r, f"{v:.2f}", ha="center", va="center",
-                            color=("white" if v < 0.5 else "black"), fontsize=8)
-        fig.tight_layout()
-        fig.savefig(ct_dir / f"crosstalk_linear_L{n_layer}_wl{wl_idx:02d}_{tag}.png",
-                    dpi=300, bbox_inches="tight")
-        plt.close(fig)
-
-        # dB
-        fig, ax = plt.subplots(figsize=(5.5, 5))
-        im = ax.imshow(mat_db, cmap="magma", vmin=-30, vmax=0)
-        ax.set_title(f"Crosstalk (dB) — {n_layer} layers, λ={wl_nm[wl_idx]:.0f}nm")
-        ax.set_xlabel("Detector index"); ax.set_ylabel("Input mode index")
-        ax.set_xticks(range(num_modes)); ax.set_yticks(range(num_modes))
-        fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04, label="dB")
-        for r in range(num_modes):
-            for c in range(num_modes):
-                v = mat_db[r, c]
-                if np.isfinite(v):
-                    ax.text(c, r, f"{v:.0f}", ha="center", va="center",
-                            color=("white" if v < -15 else "black"), fontsize=8)
-        fig.tight_layout()
-        fig.savefig(ct_dir / f"crosstalk_db_L{n_layer}_wl{wl_idx:02d}_{tag}.png",
-                    dpi=300, bbox_inches="tight")
-        plt.close(fig)
-
-print(f"  ✔ Same-λ crosstalk heatmaps -> {ct_dir}")
-
-# 🆕 ---- 全 ROI 串扰热力图 (M × M·L)：直接看到漏到隔壁波长的能量 ----
-ct_full_dir = metrics_dir / "crosstalk_heatmaps_full"
-ct_full_dir.mkdir(parents=True, exist_ok=True)
-for li_idx, n_layer in enumerate(layer_counts):
-    for wl_idx in range(L):
-        mat = CT_full_4d[li_idx, wl_idx]   # (M, M*L)
-        mat_db = 10.0 * np.log10(np.clip(mat, 1e-6, None))
-
-        fig, ax = plt.subplots(figsize=(8, 4.5))
-        im = ax.imshow(mat_db, cmap="magma", vmin=-30, vmax=0, aspect="auto")
-        ax.set_title(f"Full Crosstalk dB — {n_layer} layers, source λ={wl_nm[wl_idx]:.0f}nm")
-        ax.set_ylabel("Input mode")
-        ax.set_xlabel("Detector (mode × λ)")
-        ax.set_yticks(range(num_modes))
-        xt = list(range(num_modes * L))
-        ax.set_xticks(xt)
-        ax.set_xticklabels(
-            [f"M{k}\nλ{w}" for k in range(num_modes) for w in range(L)],
-            fontsize=6,
+    # ---- 每个 num_layer 单独保存详细可视化和 .mat ----
+    for nl in sorted_layers:
+        m = comprehensive_metrics_per_layer[nl]
+        plot_and_save_multiwl_metrics(
+            m,
+            output_dir=metrics_dir / f"L{nl}",
+            tag=f"L{nl}_{tag}",
+            num_modes=num_modes,
+            num_wavelengths=L,
         )
-        # 不同 mode 之间画分隔线
-        for k in range(1, num_modes):
-            ax.axvline(k * L - 0.5, color="cyan", linewidth=0.5, alpha=0.6)
-        # 高亮目标波长那一列（绿色框）
-        for k in range(num_modes):
-            ax.add_patch(Rectangle(
-                (k * L + wl_idx - 0.5, -0.5), 1, num_modes,
-                fill=False, edgecolor="lime", linewidth=1.0,
-            ))
-        fig.colorbar(im, ax=ax, fraction=0.04, pad=0.02, label="dB")
-        fig.tight_layout()
-        fig.savefig(ct_full_dir / f"ct_full_db_L{n_layer}_wl{wl_idx:02d}_{tag}.png",
-                    dpi=300, bbox_inches="tight")
-        plt.close(fig)
 
-print(f"  ✔ Full-ROI crosstalk heatmaps -> {ct_full_dir}")
+    # ---- 汇总 .mat ----
+    savemat(str(metrics_dir / f"metrics_summary_{tag}.mat"), {
+        "layers": layer_counts.astype(np.float64),
+        "wavelengths_m": wavelengths.astype(np.float64),
+        "snr_db_mean": snr_mean_arr,
+        # 三维 isolation
+        "mode_isolation_db_mean": mode_iso_arr,
+        "wavelength_isolation_db_mean": wl_iso_arr,
+        "target_all_roi_db_mean": target_all_roi_db_arr,
+        # insertion loss
+        "insertion_loss_db_mean": il_arr,
+    })
+    print(f"✔ Metrics .mat saved")
+
 print("\n✅ All outputs saved successfully!")

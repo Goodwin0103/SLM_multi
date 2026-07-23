@@ -1,23 +1,30 @@
+# IDE / tools
+    .claude/
+    .cursor/
+    .vscode/
+    .idea/
+.cursor/rules/frontend.mdc
+
+# Python
 __pycache__/
 *.pyc
 *.pyo
-*.pyd
-.ipynb_checkpoints/
-.venv/
-venv/
-.env
+
+# macOS
 .DS_Store
 
-# PyTorch / training artifacts
-*.pt
-*.pth
-*.ckpt
-runs/
-wandb/
-logs/
+# Virtual env
+venv/
 
-# MATLAB
-*.mat
+# Old worktree reference (already removed)
+.git
 
-# data
+CLAUDE.md
+
+# Frontend temp / cache
+frontend/temp/
+frontend/logs/
+frontend/__pycache__/
+
 results/
+checkpoints/
