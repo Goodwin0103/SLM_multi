@@ -1,0 +1,38 @@
+{
+  "analysis_scope": "Numerical phase-quantization robustness with no modulo/remainder for positive bit depths; not a physical 0--2*pi SLM simulation.",
+  "cases": [
+    {
+      "case": "raw-float",
+      "phase_error_mean_rad_vs_raw": 0.0,
+      "phase_error_max_rad_vs_raw": 0.0,
+      "snr_db": -5.01152426674812,
+      "mode_isolation_db": 9.61228360465577,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 1.0509877220351915,
+      "amplitude_error": 0.12348773791847001,
+      "optical_efficiency": 0.26799160961235047
+    },
+    {
+      "case": "wrapped-float",
+      "phase_error_mean_rad_vs_raw": 4.910128622674399,
+      "phase_error_max_rad_vs_raw": 37.69911193847656,
+      "snr_db": -5.011524289335491,
+      "mode_isolation_db": 9.612283525320139,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 1.050987710873075,
+      "amplitude_error": 0.12348773965259789,
+      "optical_efficiency": 0.26799160528797633
+    },
+    {
+      "case": "8-bit-no-wrap",
+      "phase_error_mean_rad_vs_raw": 0.00612693016626847,
+      "phase_error_max_rad_vs_raw": 0.012271881103515625,
+      "snr_db": -5.012464394372909,
+      "mode_isolation_db": 9.6121984789979,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 1.0511566787999362,
+      "amplitude_error": 0.12349299327857162,
+      "optical_efficiency": 0.2679538881712759
+    }
+  ]
+}

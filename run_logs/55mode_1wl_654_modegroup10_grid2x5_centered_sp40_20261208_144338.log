@@ -1,0 +1,1949 @@
+Using Device: cuda:0
+★ Wavelengths (2): [1530.     1567.9999] nm | start=1530 nm | spacing=38 nm | base_idx=1
+★ Wavelengths: [1530.     1567.9999] nm, spacing=38 nm, count=2
+★ Loaded config from: train_configs/55mode_1wl_654_modegroup10_grid2x5_centered_sp40_20261208_144338.json
+★ Config keys: ['num_modes', 'num_layers_list', 'field_size', 'layer_size', 'out_size', 'pixel_size_um', 'padding_ratio', 'padding_ratio_out', 'margin_ratio', 'circle_focus_radius', 'circle_detectsize', 'phase_option', 'label_pattern_mode', 'z_layers_um', 'z_prop_um', 'z_input_to_first_um', 'wl_start_nm', 'wl_spacing_nm', 'wl_count', 'base_wavelength_idx', 'training_dataset_mode', 'evaluation_mode', 'epochs', 'lr', 'lr_gamma', 'batch_size', 'output_dir', 'use_modegroup_label', 'mode_groups', 'modegroup_radius_per_wl', 'modegroup_grid_shape', 'modegroup_grid_spacing']
+★ RUN_ROOT = results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338
+★ MODE_GROUPS enabled: [[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 32, 33, 34, 35], [36, 37, 38, 39, 40, 41, 42, 43, 44], [45, 46, 47, 48, 49, 50, 51, 52, 53, 54]] | radius_per_wl=[10]
+Loaded modes shape: (128, 128, 55) dtype: complex64
+
+============================================================
+Generating MultiWL Labels: 55 modes × 1 wavelengths = 55 labels
+USE_MODEGROUP_LABEL = True
+============================================================
+★ Using MODE-GROUP labels: groups = [[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 32, 33, 34, 35], [36, 37, 38, 39, 40, 41, 42, 43, 44], [45, 46, 47, 48, 49, 50, 51, 52, 53, 54]] | r_per_wl = [10]
+✔ ModeGroup label layout -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/debug_modegroup_labels.png
+✔ Generated 55 evaluation regions
+✔ Generated 55 evaluation regions
+⚠ Detection regions overlap: 3600 pixels (max 10.0)
+✔ Overlap debug plot -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/detection_region_debug/multiwl_overlap_20261208_144359.png
+
+======================================================================
+Training D2NNModelMultiWL with 1 layers
+======================================================================
+
+======================================================================
+Multi-Wavelength Training (Balanced Strategy)
+======================================================================
+Training strategy: All wavelengths simultaneously
+Edge wavelength weighting: ENABLED
+
+Wavelength weights:
+  λ=654.0 nm: weight=1.00
+======================================================================
+
+  Epoch [1/1000] loss=0.0019723519 lr=1.970100 time=0.19s
+  Epoch [50/1000] loss=0.0018642390 lr=1.203962 time=0.12s
+  Epoch [100/1000] loss=0.0018474236 lr=0.728404 time=0.20s
+  Epoch [150/1000] loss=0.0018361358 lr=0.440689 time=0.14s
+  Epoch [200/1000] loss=0.0018382785 lr=0.266620 time=0.18s
+  Epoch [250/1000] loss=0.0018271841 lr=0.161306 time=0.11s
+  Epoch [300/1000] loss=0.0018259897 lr=0.097591 time=0.10s
+  Epoch [350/1000] loss=0.0018208345 lr=0.059043 time=0.09s
+  Epoch [400/1000] loss=0.0018277650 lr=0.035722 time=0.09s
+  Epoch [450/1000] loss=0.0018251812 lr=0.021612 time=0.10s
+  Epoch [500/1000] loss=0.0018216111 lr=0.013075 time=0.09s
+  Epoch [550/1000] loss=0.0018251214 lr=0.007911 time=0.10s
+  Epoch [600/1000] loss=0.0018323231 lr=0.004786 time=0.09s
+  Epoch [650/1000] loss=0.0018340189 lr=0.002896 time=0.09s
+  Epoch [700/1000] loss=0.0018381428 lr=0.001752 time=0.09s
+  Epoch [750/1000] loss=0.0018271118 lr=0.001060 time=0.09s
+  Epoch [800/1000] loss=0.0018250739 lr=0.000641 time=0.09s
+  Epoch [850/1000] loss=0.0018220444 lr=0.000388 time=0.09s
+  Epoch [900/1000] loss=0.0018268875 lr=0.000235 time=0.10s
+  Epoch [950/1000] loss=0.0018254650 lr=0.000142 time=0.09s
+  Epoch [1000/1000] loss=0.0018294761 lr=0.000086 time=0.09s
+
+======================================================================
+✅ Training completed!
+Total time: 104.68s (1.74 min)
+Final loss: 0.0018294761
+======================================================================
+
+======================================================================
+Training Stage Summary
+======================================================================
+Stage    Wavelengths (nm)               Epochs   Avg Loss     Time (s)  
+----------------------------------------------------------------------
+1        654                            1000     1.831772e-03 104.68    
+======================================================================
+
+✔ Training curves saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/training_analysis/loss_curve_layers1_multiwl_m55_1wl_sp0.0nm_ls300_1L_20261208_144408.png
+✔ Stage info saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/training_analysis/stage_info_layers1_20261208_144408.txt
+✔ Checkpoint saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/checkpoints/multiwl_1L_m55_1wl_654nm_sp0.0nm.pth
+✔ Phase masks saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/1L_1wl_654nm_sp0.0nm/phase_masks_1L_1wl_654nm.mat
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/1L_1wl_654nm_sp0.0nm/mask_1L_1wl_654nm_sp0.0nm_layer1.png
+✔ Generated 1 phase mask PNGs -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/1L_1wl_654nm_sp0.0nm
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+✔ Prediction diagnostics (3) -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/prediction_viz/L1_20261208_144408
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 1 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode1_L1_mode1.png
+  ✔ mode 1 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode1_L1_mode1.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 2 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode2_L1_mode2.png
+  ✔ mode 2 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode2_L1_mode2.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 3 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode3_L1_mode3.png
+  ✔ mode 3 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode3_L1_mode3.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 4 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode4_L1_mode4.png
+  ✔ mode 4 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode4_L1_mode4.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 5 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode5_L1_mode5.png
+  ✔ mode 5 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode5_L1_mode5.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 6 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode6_L1_mode6.png
+  ✔ mode 6 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode6_L1_mode6.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 7 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode7_L1_mode7.png
+  ✔ mode 7 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode7_L1_mode7.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 8 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode8_L1_mode8.png
+  ✔ mode 8 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode8_L1_mode8.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 9 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode9_L1_mode9.png
+  ✔ mode 9 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode9_L1_mode9.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 10 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode10_L1_mode10.png
+  ✔ mode 10 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode10_L1_mode10.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 11 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode11_L1_mode11.png
+  ✔ mode 11 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode11_L1_mode11.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 12 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode12_L1_mode12.png
+  ✔ mode 12 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode12_L1_mode12.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 13 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode13_L1_mode13.png
+  ✔ mode 13 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode13_L1_mode13.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 14 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode14_L1_mode14.png
+  ✔ mode 14 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode14_L1_mode14.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 15 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode15_L1_mode15.png
+  ✔ mode 15 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode15_L1_mode15.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 16 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode16_L1_mode16.png
+  ✔ mode 16 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode16_L1_mode16.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 17 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode17_L1_mode17.png
+  ✔ mode 17 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode17_L1_mode17.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 18 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode18_L1_mode18.png
+  ✔ mode 18 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode18_L1_mode18.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 19 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode19_L1_mode19.png
+  ✔ mode 19 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode19_L1_mode19.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 20 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode20_L1_mode20.png
+  ✔ mode 20 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode20_L1_mode20.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 21 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode21_L1_mode21.png
+  ✔ mode 21 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode21_L1_mode21.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 22 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode22_L1_mode22.png
+  ✔ mode 22 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode22_L1_mode22.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 23 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode23_L1_mode23.png
+  ✔ mode 23 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode23_L1_mode23.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 24 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode24_L1_mode24.png
+  ✔ mode 24 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode24_L1_mode24.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 25 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode25_L1_mode25.png
+  ✔ mode 25 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode25_L1_mode25.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 26 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode26_L1_mode26.png
+  ✔ mode 26 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode26_L1_mode26.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 27 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode27_L1_mode27.png
+  ✔ mode 27 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode27_L1_mode27.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 28 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode28_L1_mode28.png
+  ✔ mode 28 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode28_L1_mode28.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 29 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode29_L1_mode29.png
+  ✔ mode 29 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode29_L1_mode29.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 30 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode30_L1_mode30.png
+  ✔ mode 30 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode30_L1_mode30.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 31 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode31_L1_mode31.png
+  ✔ mode 31 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode31_L1_mode31.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 32 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode32_L1_mode32.png
+  ✔ mode 32 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode32_L1_mode32.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 33 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode33_L1_mode33.png
+  ✔ mode 33 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode33_L1_mode33.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 34 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode34_L1_mode34.png
+  ✔ mode 34 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode34_L1_mode34.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 35 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode35_L1_mode35.png
+  ✔ mode 35 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode35_L1_mode35.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 36 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode36_L1_mode36.png
+  ✔ mode 36 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode36_L1_mode36.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 37 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode37_L1_mode37.png
+  ✔ mode 37 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode37_L1_mode37.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 38 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode38_L1_mode38.png
+  ✔ mode 38 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode38_L1_mode38.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 39 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode39_L1_mode39.png
+  ✔ mode 39 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode39_L1_mode39.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 40 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode40_L1_mode40.png
+  ✔ mode 40 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode40_L1_mode40.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 41 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode41_L1_mode41.png
+  ✔ mode 41 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode41_L1_mode41.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 42 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode42_L1_mode42.png
+  ✔ mode 42 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode42_L1_mode42.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 43 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode43_L1_mode43.png
+  ✔ mode 43 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode43_L1_mode43.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 44 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode44_L1_mode44.png
+  ✔ mode 44 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode44_L1_mode44.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 45 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode45_L1_mode45.png
+  ✔ mode 45 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode45_L1_mode45.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 46 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode46_L1_mode46.png
+  ✔ mode 46 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode46_L1_mode46.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 47 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode47_L1_mode47.png
+  ✔ mode 47 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode47_L1_mode47.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 48 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode48_L1_mode48.png
+  ✔ mode 48 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode48_L1_mode48.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 49 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode49_L1_mode49.png
+  ✔ mode 49 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode49_L1_mode49.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 50 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode50_L1_mode50.png
+  ✔ mode 50 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode50_L1_mode50.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 51 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode51_L1_mode51.png
+  ✔ mode 51 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode51_L1_mode51.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 52 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode52_L1_mode52.png
+  ✔ mode 52 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode52_L1_mode52.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 53 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode53_L1_mode53.png
+  ✔ mode 53 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode53_L1_mode53.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 54 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode54_L1_mode54.png
+  ✔ mode 54 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode54_L1_mode54.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 55 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode55_L1_mode55.png
+  ✔ mode 55 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L1_20261208_144408/propagation_multiwl_mode55_L1_mode55.mat
+
+================================================================================
+📊 Multi-Wavelength Comprehensive Metrics  [GROUP-AWARE]
+  mode_groups = [[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 32, 33, 34, 35], [36, 37, 38, 39, 40, 41, 42, 43, 44], [45, 46, 47, 48, 49, 50, 51, 52, 53, 54]]  (G=10)
+================================================================================
+
+======================================== Group Isolation ========================================
+  Mean: -3.77 dB
+    λ=654.0 nm: -3.77 dB
+
+======================================== Wavelength Isolation ========================================
+  Mean: inf dB
+    Mode 1: inf dB
+    Mode 2: inf dB
+    Mode 3: inf dB
+    Mode 4: inf dB
+    Mode 5: inf dB
+    Mode 6: inf dB
+    Mode 7: inf dB
+    Mode 8: inf dB
+    Mode 9: inf dB
+    Mode 10: inf dB
+    Mode 11: inf dB
+    Mode 12: inf dB
+    Mode 13: inf dB
+    Mode 14: inf dB
+    Mode 15: inf dB
+    Mode 16: inf dB
+    Mode 17: inf dB
+    Mode 18: inf dB
+    Mode 19: inf dB
+    Mode 20: inf dB
+    Mode 21: inf dB
+    Mode 22: inf dB
+    Mode 23: inf dB
+    Mode 24: inf dB
+    Mode 25: inf dB
+    Mode 26: inf dB
+    Mode 27: inf dB
+    Mode 28: inf dB
+    Mode 29: inf dB
+    Mode 30: inf dB
+    Mode 31: inf dB
+    Mode 32: inf dB
+    Mode 33: inf dB
+    Mode 34: inf dB
+    Mode 35: inf dB
+    Mode 36: inf dB
+    Mode 37: inf dB
+    Mode 38: inf dB
+    Mode 39: inf dB
+    Mode 40: inf dB
+    Mode 41: inf dB
+    Mode 42: inf dB
+    Mode 43: inf dB
+    Mode 44: inf dB
+    Mode 45: inf dB
+    Mode 46: inf dB
+    Mode 47: inf dB
+    Mode 48: inf dB
+    Mode 49: inf dB
+    Mode 50: inf dB
+    Mode 51: inf dB
+    Mode 52: inf dB
+    Mode 53: inf dB
+    Mode 54: inf dB
+    Mode 55: inf dB
+
+======================================== Target / All ROI ========================================
+  Mean ratio: 0.3170
+    Mode 1: 0.5860 (1.51 dB)
+    Mode 2: 0.4504 (-0.86 dB)
+    Mode 3: 0.4949 (-0.09 dB)
+    Mode 4: 0.0869 (-10.21 dB)
+    Mode 5: 0.4291 (-1.24 dB)
+    Mode 6: 0.4553 (-0.78 dB)
+    Mode 7: 0.5091 (0.16 dB)
+    Mode 8: 0.1611 (-7.17 dB)
+    Mode 9: 0.2893 (-3.90 dB)
+    Mode 10: 0.4229 (-1.35 dB)
+    Mode 11: 0.3323 (-3.03 dB)
+    Mode 12: 0.2015 (-5.98 dB)
+    Mode 13: 0.2564 (-4.62 dB)
+    Mode 14: 0.4549 (-0.79 dB)
+    Mode 15: 0.1073 (-9.20 dB)
+    Mode 16: 0.2279 (-5.30 dB)
+    Mode 17: 0.4461 (-0.94 dB)
+    Mode 18: 0.1984 (-6.06 dB)
+    Mode 19: 0.2999 (-3.68 dB)
+    Mode 20: 0.0864 (-10.24 dB)
+    Mode 21: 0.2341 (-5.15 dB)
+    Mode 22: 0.4493 (-0.88 dB)
+    Mode 23: 0.2905 (-3.88 dB)
+    Mode 24: 0.5267 (0.47 dB)
+    Mode 25: 0.2689 (-4.34 dB)
+    Mode 26: 0.3828 (-2.07 dB)
+    Mode 27: 0.1635 (-7.09 dB)
+    Mode 28: 0.1195 (-8.67 dB)
+    Mode 29: 0.2830 (-4.04 dB)
+    Mode 30: 0.2034 (-5.93 dB)
+    Mode 31: 0.3417 (-2.85 dB)
+    Mode 32: 0.0837 (-10.39 dB)
+    Mode 33: 0.2811 (-4.08 dB)
+    Mode 34: 0.1885 (-6.34 dB)
+    Mode 35: 0.0939 (-9.85 dB)
+    Mode 36: 0.3396 (-2.89 dB)
+    Mode 37: 0.3858 (-2.02 dB)
+    Mode 38: 0.2289 (-5.27 dB)
+    Mode 39: 0.2318 (-5.20 dB)
+    Mode 40: 0.3883 (-1.97 dB)
+    Mode 41: 0.3458 (-2.77 dB)
+    Mode 42: 0.2236 (-5.41 dB)
+    Mode 43: 0.3704 (-2.30 dB)
+    Mode 44: 0.2536 (-4.69 dB)
+    Mode 45: 0.1071 (-9.21 dB)
+    Mode 46: 0.6143 (2.02 dB)
+    Mode 47: 0.5469 (0.82 dB)
+    Mode 48: 0.5512 (0.89 dB)
+    Mode 49: 0.5438 (0.76 dB)
+    Mode 50: 0.3802 (-2.12 dB)
+    Mode 51: 0.4212 (-1.38 dB)
+    Mode 52: 0.1703 (-6.88 dB)
+    Mode 53: 0.2856 (-3.98 dB)
+    Mode 54: 0.3284 (-3.11 dB)
+    Mode 55: 0.3091 (-3.49 dB)
+
+======================================== Insertion Loss ========================================
+  Mean IL: 0.35 dB
+
+======================================== Joint ROI Metrics ========================================
+  Joint isolation (mean of channel dB): -3.77 dB
+  Maximum-port CT (mean of channel dB): -1.85 dB
+  Worst-channel CT: 3.79 dB
+  Worst input (mode, wavelength index): (np.int64(31), np.int64(0))
+
+======================================== SNR ========================================
+  Mean SNR: -14.67 dB
+
+======================================== Throughput ========================================
+  Mean: 0.9237
+================================================================================
+
+
+[1 layers] SNR=-14.67 dB, Mode Iso=-3.77 dB, WL Iso=inf dB, IL=0.35 dB
+
+======================================== Amplitude Weight Error ========================================
+  Mode-group aware: True  (G=10, groups=[[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 32, 33, 34, 35], [36, 37, 38, 39, 40, 41, 42, 43, 44], [45, 46, 47, 48, 49, 50, 51, 52, 53, 54]])
+  Mean |Δamp|: 0.087823
+    λ index 0: 0.087823
+[1 layers] Amp Weight Err (mean over λ): 0.087823
+
+======================================================================
+Training D2NNModelMultiWL with 2 layers
+======================================================================
+
+======================================================================
+Multi-Wavelength Training (Balanced Strategy)
+======================================================================
+Training strategy: All wavelengths simultaneously
+Edge wavelength weighting: ENABLED
+
+Wavelength weights:
+  λ=654.0 nm: weight=1.00
+======================================================================
+
+  Epoch [1/1000] loss=0.0019740699 lr=1.970100 time=0.09s
+  Epoch [50/1000] loss=0.0013706638 lr=1.203962 time=0.09s
+  Epoch [100/1000] loss=0.0012988257 lr=0.728404 time=0.09s
+  Epoch [150/1000] loss=0.0012834948 lr=0.440689 time=0.11s
+  Epoch [200/1000] loss=0.0012731799 lr=0.266620 time=0.09s
+  Epoch [250/1000] loss=0.0012701154 lr=0.161306 time=0.09s
+  Epoch [300/1000] loss=0.0012598526 lr=0.097591 time=0.09s
+  Epoch [350/1000] loss=0.0012512290 lr=0.059043 time=0.09s
+  Epoch [400/1000] loss=0.0012664763 lr=0.035722 time=0.09s
+  Epoch [450/1000] loss=0.0012445649 lr=0.021612 time=0.09s
+  Epoch [500/1000] loss=0.0012316637 lr=0.013075 time=0.10s
+  Epoch [550/1000] loss=0.0012646227 lr=0.007911 time=0.16s
+  Epoch [600/1000] loss=0.0012601266 lr=0.004786 time=0.09s
+  Epoch [650/1000] loss=0.0012587506 lr=0.002896 time=0.09s
+  Epoch [700/1000] loss=0.0012503396 lr=0.001752 time=0.10s
+  Epoch [750/1000] loss=0.0012475928 lr=0.001060 time=0.09s
+  Epoch [800/1000] loss=0.0012489335 lr=0.000641 time=0.09s
+  Epoch [850/1000] loss=0.0012618505 lr=0.000388 time=0.09s
+  Epoch [900/1000] loss=0.0012422556 lr=0.000235 time=0.09s
+  Epoch [950/1000] loss=0.0012429618 lr=0.000142 time=0.09s
+  Epoch [1000/1000] loss=0.0012509011 lr=0.000086 time=0.09s
+
+======================================================================
+✅ Training completed!
+Total time: 94.38s (1.57 min)
+Final loss: 0.0012509011
+======================================================================
+
+======================================================================
+Training Stage Summary
+======================================================================
+Stage    Wavelengths (nm)               Epochs   Avg Loss     Time (s)  
+----------------------------------------------------------------------
+1        654                            1000     1.275426e-03 94.38     
+======================================================================
+
+✔ Training curves saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/training_analysis/loss_curve_layers2_multiwl_m55_1wl_sp0.0nm_ls300_2L_20261208_144847.png
+✔ Stage info saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/training_analysis/stage_info_layers2_20261208_144847.txt
+✔ Checkpoint saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/checkpoints/multiwl_2L_m55_1wl_654nm_sp0.0nm.pth
+✔ Phase masks saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/2L_1wl_654nm_sp0.0nm/phase_masks_2L_1wl_654nm.mat
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/2L_1wl_654nm_sp0.0nm/mask_2L_1wl_654nm_sp0.0nm_layer1.png
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/2L_1wl_654nm_sp0.0nm/mask_2L_1wl_654nm_sp0.0nm_layer2.png
+✔ Generated 2 phase mask PNGs -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/2L_1wl_654nm_sp0.0nm
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+✔ Prediction diagnostics (3) -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/prediction_viz/L2_20261208_144847
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 1 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode1_L2_mode1.png
+  ✔ mode 1 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode1_L2_mode1.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 2 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode2_L2_mode2.png
+  ✔ mode 2 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode2_L2_mode2.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 3 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode3_L2_mode3.png
+  ✔ mode 3 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode3_L2_mode3.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 4 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode4_L2_mode4.png
+  ✔ mode 4 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode4_L2_mode4.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 5 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode5_L2_mode5.png
+  ✔ mode 5 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode5_L2_mode5.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 6 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode6_L2_mode6.png
+  ✔ mode 6 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode6_L2_mode6.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 7 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode7_L2_mode7.png
+  ✔ mode 7 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode7_L2_mode7.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 8 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode8_L2_mode8.png
+  ✔ mode 8 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode8_L2_mode8.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 9 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode9_L2_mode9.png
+  ✔ mode 9 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode9_L2_mode9.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 10 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode10_L2_mode10.png
+  ✔ mode 10 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode10_L2_mode10.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 11 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode11_L2_mode11.png
+  ✔ mode 11 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode11_L2_mode11.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 12 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode12_L2_mode12.png
+  ✔ mode 12 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode12_L2_mode12.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 13 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode13_L2_mode13.png
+  ✔ mode 13 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode13_L2_mode13.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 14 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode14_L2_mode14.png
+  ✔ mode 14 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode14_L2_mode14.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 15 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode15_L2_mode15.png
+  ✔ mode 15 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode15_L2_mode15.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 16 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode16_L2_mode16.png
+  ✔ mode 16 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode16_L2_mode16.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 17 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode17_L2_mode17.png
+  ✔ mode 17 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode17_L2_mode17.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 18 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode18_L2_mode18.png
+  ✔ mode 18 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode18_L2_mode18.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 19 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode19_L2_mode19.png
+  ✔ mode 19 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode19_L2_mode19.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 20 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode20_L2_mode20.png
+  ✔ mode 20 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode20_L2_mode20.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 21 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode21_L2_mode21.png
+  ✔ mode 21 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode21_L2_mode21.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 22 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode22_L2_mode22.png
+  ✔ mode 22 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode22_L2_mode22.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 23 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode23_L2_mode23.png
+  ✔ mode 23 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode23_L2_mode23.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 24 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode24_L2_mode24.png
+  ✔ mode 24 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode24_L2_mode24.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 25 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode25_L2_mode25.png
+  ✔ mode 25 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode25_L2_mode25.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 26 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode26_L2_mode26.png
+  ✔ mode 26 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode26_L2_mode26.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 27 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode27_L2_mode27.png
+  ✔ mode 27 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode27_L2_mode27.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 28 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode28_L2_mode28.png
+  ✔ mode 28 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode28_L2_mode28.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 29 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode29_L2_mode29.png
+  ✔ mode 29 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode29_L2_mode29.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 30 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode30_L2_mode30.png
+  ✔ mode 30 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode30_L2_mode30.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 31 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode31_L2_mode31.png
+  ✔ mode 31 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode31_L2_mode31.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 32 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode32_L2_mode32.png
+  ✔ mode 32 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode32_L2_mode32.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 33 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode33_L2_mode33.png
+  ✔ mode 33 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode33_L2_mode33.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 34 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode34_L2_mode34.png
+  ✔ mode 34 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode34_L2_mode34.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 35 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode35_L2_mode35.png
+  ✔ mode 35 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode35_L2_mode35.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 36 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode36_L2_mode36.png
+  ✔ mode 36 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode36_L2_mode36.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 37 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode37_L2_mode37.png
+  ✔ mode 37 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode37_L2_mode37.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 38 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode38_L2_mode38.png
+  ✔ mode 38 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode38_L2_mode38.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 39 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode39_L2_mode39.png
+  ✔ mode 39 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode39_L2_mode39.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 40 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode40_L2_mode40.png
+  ✔ mode 40 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode40_L2_mode40.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 41 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode41_L2_mode41.png
+  ✔ mode 41 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode41_L2_mode41.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 42 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode42_L2_mode42.png
+  ✔ mode 42 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode42_L2_mode42.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 43 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode43_L2_mode43.png
+  ✔ mode 43 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode43_L2_mode43.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 44 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode44_L2_mode44.png
+  ✔ mode 44 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode44_L2_mode44.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 45 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode45_L2_mode45.png
+  ✔ mode 45 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode45_L2_mode45.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 46 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode46_L2_mode46.png
+  ✔ mode 46 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode46_L2_mode46.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 47 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode47_L2_mode47.png
+  ✔ mode 47 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode47_L2_mode47.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 48 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode48_L2_mode48.png
+  ✔ mode 48 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode48_L2_mode48.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 49 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode49_L2_mode49.png
+  ✔ mode 49 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode49_L2_mode49.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 50 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode50_L2_mode50.png
+  ✔ mode 50 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode50_L2_mode50.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 51 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode51_L2_mode51.png
+  ✔ mode 51 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode51_L2_mode51.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 52 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode52_L2_mode52.png
+  ✔ mode 52 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode52_L2_mode52.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 53 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode53_L2_mode53.png
+  ✔ mode 53 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode53_L2_mode53.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 54 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode54_L2_mode54.png
+  ✔ mode 54 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode54_L2_mode54.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 55 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode55_L2_mode55.png
+  ✔ mode 55 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L2_20261208_144847/propagation_multiwl_mode55_L2_mode55.mat
+
+================================================================================
+📊 Multi-Wavelength Comprehensive Metrics  [GROUP-AWARE]
+  mode_groups = [[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 32, 33, 34, 35], [36, 37, 38, 39, 40, 41, 42, 43, 44], [45, 46, 47, 48, 49, 50, 51, 52, 53, 54]]  (G=10)
+================================================================================
+
+======================================== Group Isolation ========================================
+  Mean: 1.84 dB
+    λ=654.0 nm: 1.84 dB
+
+======================================== Wavelength Isolation ========================================
+  Mean: inf dB
+    Mode 1: inf dB
+    Mode 2: inf dB
+    Mode 3: inf dB
+    Mode 4: inf dB
+    Mode 5: inf dB
+    Mode 6: inf dB
+    Mode 7: inf dB
+    Mode 8: inf dB
+    Mode 9: inf dB
+    Mode 10: inf dB
+    Mode 11: inf dB
+    Mode 12: inf dB
+    Mode 13: inf dB
+    Mode 14: inf dB
+    Mode 15: inf dB
+    Mode 16: inf dB
+    Mode 17: inf dB
+    Mode 18: inf dB
+    Mode 19: inf dB
+    Mode 20: inf dB
+    Mode 21: inf dB
+    Mode 22: inf dB
+    Mode 23: inf dB
+    Mode 24: inf dB
+    Mode 25: inf dB
+    Mode 26: inf dB
+    Mode 27: inf dB
+    Mode 28: inf dB
+    Mode 29: inf dB
+    Mode 30: inf dB
+    Mode 31: inf dB
+    Mode 32: inf dB
+    Mode 33: inf dB
+    Mode 34: inf dB
+    Mode 35: inf dB
+    Mode 36: inf dB
+    Mode 37: inf dB
+    Mode 38: inf dB
+    Mode 39: inf dB
+    Mode 40: inf dB
+    Mode 41: inf dB
+    Mode 42: inf dB
+    Mode 43: inf dB
+    Mode 44: inf dB
+    Mode 45: inf dB
+    Mode 46: inf dB
+    Mode 47: inf dB
+    Mode 48: inf dB
+    Mode 49: inf dB
+    Mode 50: inf dB
+    Mode 51: inf dB
+    Mode 52: inf dB
+    Mode 53: inf dB
+    Mode 54: inf dB
+    Mode 55: inf dB
+
+======================================== Target / All ROI ========================================
+  Mean ratio: 0.5999
+    Mode 1: 0.7178 (4.05 dB)
+    Mode 2: 0.7160 (4.02 dB)
+    Mode 3: 0.5896 (1.57 dB)
+    Mode 4: 0.7440 (4.63 dB)
+    Mode 5: 0.7010 (3.70 dB)
+    Mode 6: 0.7419 (4.59 dB)
+    Mode 7: 0.8076 (6.23 dB)
+    Mode 8: 0.5140 (0.24 dB)
+    Mode 9: 0.5127 (0.22 dB)
+    Mode 10: 0.6904 (3.48 dB)
+    Mode 11: 0.5403 (0.70 dB)
+    Mode 12: 0.6721 (3.12 dB)
+    Mode 13: 0.5065 (0.11 dB)
+    Mode 14: 0.2894 (-3.90 dB)
+    Mode 15: 0.4432 (-0.99 dB)
+    Mode 16: 0.4751 (-0.43 dB)
+    Mode 17: 0.5325 (0.57 dB)
+    Mode 18: 0.4872 (-0.22 dB)
+    Mode 19: 0.4582 (-0.73 dB)
+    Mode 20: 0.3692 (-2.33 dB)
+    Mode 21: 0.3860 (-2.02 dB)
+    Mode 22: 0.5662 (1.16 dB)
+    Mode 23: 0.6014 (1.79 dB)
+    Mode 24: 0.6140 (2.02 dB)
+    Mode 25: 0.5746 (1.31 dB)
+    Mode 26: 0.5725 (1.27 dB)
+    Mode 27: 0.4820 (-0.31 dB)
+    Mode 28: 0.5129 (0.22 dB)
+    Mode 29: 0.6015 (1.79 dB)
+    Mode 30: 0.6298 (2.31 dB)
+    Mode 31: 0.6884 (3.44 dB)
+    Mode 32: 0.6092 (1.93 dB)
+    Mode 33: 0.6642 (2.96 dB)
+    Mode 34: 0.6125 (1.99 dB)
+    Mode 35: 0.5423 (0.74 dB)
+    Mode 36: 0.5646 (1.13 dB)
+    Mode 37: 0.7605 (5.02 dB)
+    Mode 38: 0.6791 (3.26 dB)
+    Mode 39: 0.7812 (5.53 dB)
+    Mode 40: 0.7255 (4.22 dB)
+    Mode 41: 0.7323 (4.37 dB)
+    Mode 42: 0.7104 (3.90 dB)
+    Mode 43: 0.6844 (3.36 dB)
+    Mode 44: 0.5897 (1.58 dB)
+    Mode 45: 0.6225 (2.17 dB)
+    Mode 46: 0.6823 (3.32 dB)
+    Mode 47: 0.5910 (1.60 dB)
+    Mode 48: 0.6168 (2.07 dB)
+    Mode 49: 0.6311 (2.33 dB)
+    Mode 50: 0.6433 (2.56 dB)
+    Mode 51: 0.6438 (2.57 dB)
+    Mode 52: 0.5802 (1.40 dB)
+    Mode 53: 0.5614 (1.07 dB)
+    Mode 54: 0.4819 (-0.32 dB)
+    Mode 55: 0.5468 (0.82 dB)
+
+======================================== Insertion Loss ========================================
+  Mean IL: 1.70 dB
+
+======================================== Joint ROI Metrics ========================================
+  Joint isolation (mean of channel dB): 1.84 dB
+  Maximum-port CT (mean of channel dB): -6.41 dB
+  Worst-channel CT: -2.18 dB
+  Worst input (mode, wavelength index): (np.int64(53), np.int64(0))
+
+======================================== SNR ========================================
+  Mean SNR: -5.81 dB
+
+======================================== Throughput ========================================
+  Mean: 0.6771
+================================================================================
+
+
+[2 layers] SNR=-5.81 dB, Mode Iso=1.84 dB, WL Iso=inf dB, IL=1.70 dB
+
+======================================== Amplitude Weight Error ========================================
+  Mode-group aware: True  (G=10, groups=[[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 32, 33, 34, 35], [36, 37, 38, 39, 40, 41, 42, 43, 44], [45, 46, 47, 48, 49, 50, 51, 52, 53, 54]])
+  Mean |Δamp|: 0.065453
+    λ index 0: 0.065453
+[2 layers] Amp Weight Err (mean over λ): 0.065453
+
+======================================================================
+Training D2NNModelMultiWL with 3 layers
+======================================================================
+
+======================================================================
+Multi-Wavelength Training (Balanced Strategy)
+======================================================================
+Training strategy: All wavelengths simultaneously
+Edge wavelength weighting: ENABLED
+
+Wavelength weights:
+  λ=654.0 nm: weight=1.00
+======================================================================
+
+  Epoch [1/1000] loss=0.0019776622 lr=1.970100 time=0.11s
+  Epoch [50/1000] loss=0.0012229779 lr=1.203962 time=0.11s
+  Epoch [100/1000] loss=0.0010140354 lr=0.728404 time=0.11s
+  Epoch [150/1000] loss=0.0009729362 lr=0.440689 time=0.11s
+  Epoch [200/1000] loss=0.0009367321 lr=0.266620 time=0.11s
+  Epoch [250/1000] loss=0.0009338966 lr=0.161306 time=0.11s
+  Epoch [300/1000] loss=0.0009170977 lr=0.097591 time=0.12s
+  Epoch [350/1000] loss=0.0009360854 lr=0.059043 time=0.11s
+  Epoch [400/1000] loss=0.0009272754 lr=0.035722 time=0.11s
+  Epoch [450/1000] loss=0.0009314059 lr=0.021612 time=0.12s
+  Epoch [500/1000] loss=0.0008964285 lr=0.013075 time=0.11s
+  Epoch [550/1000] loss=0.0009358390 lr=0.007911 time=0.11s
+  Epoch [600/1000] loss=0.0009214894 lr=0.004786 time=0.11s
+  Epoch [650/1000] loss=0.0009242500 lr=0.002896 time=0.11s
+  Epoch [700/1000] loss=0.0009138907 lr=0.001752 time=0.11s
+  Epoch [750/1000] loss=0.0009145926 lr=0.001060 time=0.11s
+  Epoch [800/1000] loss=0.0009183117 lr=0.000641 time=0.11s
+  Epoch [850/1000] loss=0.0009081783 lr=0.000388 time=0.11s
+  Epoch [900/1000] loss=0.0009143489 lr=0.000235 time=0.11s
+  Epoch [950/1000] loss=0.0009228437 lr=0.000142 time=0.11s
+  Epoch [1000/1000] loss=0.0009195353 lr=0.000086 time=0.11s
+
+======================================================================
+✅ Training completed!
+Total time: 112.56s (1.88 min)
+Final loss: 0.0009195353
+======================================================================
+
+======================================================================
+Training Stage Summary
+======================================================================
+Stage    Wavelengths (nm)               Epochs   Avg Loss     Time (s)  
+----------------------------------------------------------------------
+1        654                            1000     9.655684e-04 112.56    
+======================================================================
+
+✔ Training curves saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/training_analysis/loss_curve_layers3_multiwl_m55_1wl_sp0.0nm_ls300_3L_20261208_145407.png
+✔ Stage info saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/training_analysis/stage_info_layers3_20261208_145407.txt
+✔ Checkpoint saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/checkpoints/multiwl_3L_m55_1wl_654nm_sp0.0nm.pth
+✔ Phase masks saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/3L_1wl_654nm_sp0.0nm/phase_masks_3L_1wl_654nm.mat
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/3L_1wl_654nm_sp0.0nm/mask_3L_1wl_654nm_sp0.0nm_layer1.png
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/3L_1wl_654nm_sp0.0nm/mask_3L_1wl_654nm_sp0.0nm_layer2.png
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/3L_1wl_654nm_sp0.0nm/mask_3L_1wl_654nm_sp0.0nm_layer3.png
+✔ Generated 3 phase mask PNGs -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/3L_1wl_654nm_sp0.0nm
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+✔ Prediction diagnostics (3) -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/prediction_viz/L3_20261208_145407
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 1 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode1_L3_mode1.png
+  ✔ mode 1 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode1_L3_mode1.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 2 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode2_L3_mode2.png
+  ✔ mode 2 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode2_L3_mode2.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 3 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode3_L3_mode3.png
+  ✔ mode 3 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode3_L3_mode3.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 4 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode4_L3_mode4.png
+  ✔ mode 4 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode4_L3_mode4.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 5 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode5_L3_mode5.png
+  ✔ mode 5 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode5_L3_mode5.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 6 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode6_L3_mode6.png
+  ✔ mode 6 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode6_L3_mode6.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 7 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode7_L3_mode7.png
+  ✔ mode 7 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode7_L3_mode7.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 8 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode8_L3_mode8.png
+  ✔ mode 8 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode8_L3_mode8.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 9 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode9_L3_mode9.png
+  ✔ mode 9 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode9_L3_mode9.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 10 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode10_L3_mode10.png
+  ✔ mode 10 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode10_L3_mode10.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 11 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode11_L3_mode11.png
+  ✔ mode 11 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode11_L3_mode11.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 12 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode12_L3_mode12.png
+  ✔ mode 12 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode12_L3_mode12.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 13 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode13_L3_mode13.png
+  ✔ mode 13 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode13_L3_mode13.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 14 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode14_L3_mode14.png
+  ✔ mode 14 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode14_L3_mode14.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 15 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode15_L3_mode15.png
+  ✔ mode 15 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode15_L3_mode15.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 16 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode16_L3_mode16.png
+  ✔ mode 16 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode16_L3_mode16.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 17 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode17_L3_mode17.png
+  ✔ mode 17 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode17_L3_mode17.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 18 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode18_L3_mode18.png
+  ✔ mode 18 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode18_L3_mode18.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 19 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode19_L3_mode19.png
+  ✔ mode 19 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode19_L3_mode19.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 20 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode20_L3_mode20.png
+  ✔ mode 20 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode20_L3_mode20.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 21 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode21_L3_mode21.png
+  ✔ mode 21 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode21_L3_mode21.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 22 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode22_L3_mode22.png
+  ✔ mode 22 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode22_L3_mode22.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 23 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode23_L3_mode23.png
+  ✔ mode 23 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode23_L3_mode23.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 24 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode24_L3_mode24.png
+  ✔ mode 24 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode24_L3_mode24.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 25 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode25_L3_mode25.png
+  ✔ mode 25 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode25_L3_mode25.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 26 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode26_L3_mode26.png
+  ✔ mode 26 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode26_L3_mode26.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 27 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode27_L3_mode27.png
+  ✔ mode 27 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode27_L3_mode27.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 28 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode28_L3_mode28.png
+  ✔ mode 28 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode28_L3_mode28.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 29 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode29_L3_mode29.png
+  ✔ mode 29 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode29_L3_mode29.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 30 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode30_L3_mode30.png
+  ✔ mode 30 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode30_L3_mode30.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 31 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode31_L3_mode31.png
+  ✔ mode 31 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode31_L3_mode31.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 32 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode32_L3_mode32.png
+  ✔ mode 32 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode32_L3_mode32.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 33 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode33_L3_mode33.png
+  ✔ mode 33 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode33_L3_mode33.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 34 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode34_L3_mode34.png
+  ✔ mode 34 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode34_L3_mode34.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 35 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode35_L3_mode35.png
+  ✔ mode 35 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode35_L3_mode35.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 36 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode36_L3_mode36.png
+  ✔ mode 36 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode36_L3_mode36.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 37 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode37_L3_mode37.png
+  ✔ mode 37 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode37_L3_mode37.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 38 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode38_L3_mode38.png
+  ✔ mode 38 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode38_L3_mode38.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 39 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode39_L3_mode39.png
+  ✔ mode 39 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode39_L3_mode39.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 40 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode40_L3_mode40.png
+  ✔ mode 40 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode40_L3_mode40.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 41 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode41_L3_mode41.png
+  ✔ mode 41 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode41_L3_mode41.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 42 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode42_L3_mode42.png
+  ✔ mode 42 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode42_L3_mode42.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 43 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode43_L3_mode43.png
+  ✔ mode 43 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode43_L3_mode43.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 44 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode44_L3_mode44.png
+  ✔ mode 44 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode44_L3_mode44.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 45 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode45_L3_mode45.png
+  ✔ mode 45 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode45_L3_mode45.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 46 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode46_L3_mode46.png
+  ✔ mode 46 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode46_L3_mode46.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 47 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode47_L3_mode47.png
+  ✔ mode 47 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode47_L3_mode47.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 48 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode48_L3_mode48.png
+  ✔ mode 48 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode48_L3_mode48.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 49 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode49_L3_mode49.png
+  ✔ mode 49 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode49_L3_mode49.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 50 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode50_L3_mode50.png
+  ✔ mode 50 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode50_L3_mode50.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 51 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode51_L3_mode51.png
+  ✔ mode 51 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode51_L3_mode51.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 52 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode52_L3_mode52.png
+  ✔ mode 52 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode52_L3_mode52.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 53 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode53_L3_mode53.png
+  ✔ mode 53 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode53_L3_mode53.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 54 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode54_L3_mode54.png
+  ✔ mode 54 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode54_L3_mode54.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 55 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode55_L3_mode55.png
+  ✔ mode 55 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L3_20261208_145407/propagation_multiwl_mode55_L3_mode55.mat
+
+================================================================================
+📊 Multi-Wavelength Comprehensive Metrics  [GROUP-AWARE]
+  mode_groups = [[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 32, 33, 34, 35], [36, 37, 38, 39, 40, 41, 42, 43, 44], [45, 46, 47, 48, 49, 50, 51, 52, 53, 54]]  (G=10)
+================================================================================
+
+======================================== Group Isolation ========================================
+  Mean: 5.27 dB
+    λ=654.0 nm: 5.27 dB
+
+======================================== Wavelength Isolation ========================================
+  Mean: inf dB
+    Mode 1: inf dB
+    Mode 2: inf dB
+    Mode 3: inf dB
+    Mode 4: inf dB
+    Mode 5: inf dB
+    Mode 6: inf dB
+    Mode 7: inf dB
+    Mode 8: inf dB
+    Mode 9: inf dB
+    Mode 10: inf dB
+    Mode 11: inf dB
+    Mode 12: inf dB
+    Mode 13: inf dB
+    Mode 14: inf dB
+    Mode 15: inf dB
+    Mode 16: inf dB
+    Mode 17: inf dB
+    Mode 18: inf dB
+    Mode 19: inf dB
+    Mode 20: inf dB
+    Mode 21: inf dB
+    Mode 22: inf dB
+    Mode 23: inf dB
+    Mode 24: inf dB
+    Mode 25: inf dB
+    Mode 26: inf dB
+    Mode 27: inf dB
+    Mode 28: inf dB
+    Mode 29: inf dB
+    Mode 30: inf dB
+    Mode 31: inf dB
+    Mode 32: inf dB
+    Mode 33: inf dB
+    Mode 34: inf dB
+    Mode 35: inf dB
+    Mode 36: inf dB
+    Mode 37: inf dB
+    Mode 38: inf dB
+    Mode 39: inf dB
+    Mode 40: inf dB
+    Mode 41: inf dB
+    Mode 42: inf dB
+    Mode 43: inf dB
+    Mode 44: inf dB
+    Mode 45: inf dB
+    Mode 46: inf dB
+    Mode 47: inf dB
+    Mode 48: inf dB
+    Mode 49: inf dB
+    Mode 50: inf dB
+    Mode 51: inf dB
+    Mode 52: inf dB
+    Mode 53: inf dB
+    Mode 54: inf dB
+    Mode 55: inf dB
+
+======================================== Target / All ROI ========================================
+  Mean ratio: 0.7621
+    Mode 1: 0.8895 (9.06 dB)
+    Mode 2: 0.8536 (7.66 dB)
+    Mode 3: 0.8827 (8.77 dB)
+    Mode 4: 0.8333 (6.99 dB)
+    Mode 5: 0.8107 (6.32 dB)
+    Mode 6: 0.8039 (6.13 dB)
+    Mode 7: 0.7703 (5.25 dB)
+    Mode 8: 0.6940 (3.56 dB)
+    Mode 9: 0.6948 (3.57 dB)
+    Mode 10: 0.7936 (5.85 dB)
+    Mode 11: 0.6007 (1.77 dB)
+    Mode 12: 0.5137 (0.24 dB)
+    Mode 13: 0.6663 (3.00 dB)
+    Mode 14: 0.5251 (0.44 dB)
+    Mode 15: 0.6136 (2.01 dB)
+    Mode 16: 0.6466 (2.62 dB)
+    Mode 17: 0.8062 (6.19 dB)
+    Mode 18: 0.6331 (2.37 dB)
+    Mode 19: 0.7087 (3.86 dB)
+    Mode 20: 0.6354 (2.41 dB)
+    Mode 21: 0.5923 (1.62 dB)
+    Mode 22: 0.7692 (5.23 dB)
+    Mode 23: 0.7746 (5.36 dB)
+    Mode 24: 0.7637 (5.09 dB)
+    Mode 25: 0.7754 (5.38 dB)
+    Mode 26: 0.8160 (6.47 dB)
+    Mode 27: 0.7421 (4.59 dB)
+    Mode 28: 0.7695 (5.24 dB)
+    Mode 29: 0.7652 (5.13 dB)
+    Mode 30: 0.8411 (7.24 dB)
+    Mode 31: 0.7485 (4.74 dB)
+    Mode 32: 0.7656 (5.14 dB)
+    Mode 33: 0.7979 (5.96 dB)
+    Mode 34: 0.8005 (6.03 dB)
+    Mode 35: 0.7388 (4.52 dB)
+    Mode 36: 0.8340 (7.01 dB)
+    Mode 37: 0.8481 (7.47 dB)
+    Mode 38: 0.8226 (6.66 dB)
+    Mode 39: 0.8589 (7.84 dB)
+    Mode 40: 0.8260 (6.76 dB)
+    Mode 41: 0.7984 (5.98 dB)
+    Mode 42: 0.8284 (6.84 dB)
+    Mode 43: 0.7850 (5.62 dB)
+    Mode 44: 0.7815 (5.53 dB)
+    Mode 45: 0.8257 (6.75 dB)
+    Mode 46: 0.8295 (6.87 dB)
+    Mode 47: 0.8151 (6.44 dB)
+    Mode 48: 0.8153 (6.45 dB)
+    Mode 49: 0.7893 (5.74 dB)
+    Mode 50: 0.7775 (5.43 dB)
+    Mode 51: 0.8347 (7.03 dB)
+    Mode 52: 0.7331 (4.39 dB)
+    Mode 53: 0.7607 (5.02 dB)
+    Mode 54: 0.7155 (4.01 dB)
+    Mode 55: 0.8013 (6.06 dB)
+
+======================================== Insertion Loss ========================================
+  Mean IL: 1.88 dB
+
+======================================== Joint ROI Metrics ========================================
+  Joint isolation (mean of channel dB): 5.27 dB
+  Maximum-port CT (mean of channel dB): -9.38 dB
+  Worst-channel CT: -2.28 dB
+  Worst input (mode, wavelength index): (np.int64(11), np.int64(0))
+
+======================================== SNR ========================================
+  Mean SNR: -2.47 dB
+
+======================================== Throughput ========================================
+  Mean: 0.6498
+================================================================================
+
+
+[3 layers] SNR=-2.47 dB, Mode Iso=5.27 dB, WL Iso=inf dB, IL=1.88 dB
+
+======================================== Amplitude Weight Error ========================================
+  Mode-group aware: True  (G=10, groups=[[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 32, 33, 34, 35], [36, 37, 38, 39, 40, 41, 42, 43, 44], [45, 46, 47, 48, 49, 50, 51, 52, 53, 54]])
+  Mean |Δamp|: 0.070956
+    λ index 0: 0.070956
+[3 layers] Amp Weight Err (mean over λ): 0.070956
+
+======================================================================
+Training D2NNModelMultiWL with 4 layers
+======================================================================
+
+======================================================================
+Multi-Wavelength Training (Balanced Strategy)
+======================================================================
+Training strategy: All wavelengths simultaneously
+Edge wavelength weighting: ENABLED
+
+Wavelength weights:
+  λ=654.0 nm: weight=1.00
+======================================================================
+
+  Epoch [1/1000] loss=0.0019802977 lr=1.970100 time=0.13s
+  Epoch [50/1000] loss=0.0011762986 lr=1.203962 time=0.13s
+  Epoch [100/1000] loss=0.0009437323 lr=0.728404 time=0.13s
+  Epoch [150/1000] loss=0.0008918739 lr=0.440689 time=0.13s
+  Epoch [200/1000] loss=0.0008580204 lr=0.266620 time=0.14s
+  Epoch [250/1000] loss=0.0008659921 lr=0.161306 time=0.13s
+  Epoch [300/1000] loss=0.0008537076 lr=0.097591 time=0.13s
+  Epoch [350/1000] loss=0.0008645499 lr=0.059043 time=0.13s
+  Epoch [400/1000] loss=0.0008564275 lr=0.035722 time=0.13s
+  Epoch [450/1000] loss=0.0008586109 lr=0.021612 time=0.14s
+  Epoch [500/1000] loss=0.0008310551 lr=0.013075 time=0.13s
+  Epoch [550/1000] loss=0.0008646869 lr=0.007911 time=0.13s
+  Epoch [600/1000] loss=0.0008487848 lr=0.004786 time=0.13s
+  Epoch [650/1000] loss=0.0008471162 lr=0.002896 time=0.13s
+  Epoch [700/1000] loss=0.0008390505 lr=0.001752 time=0.13s
+  Epoch [750/1000] loss=0.0008354630 lr=0.001060 time=0.13s
+  Epoch [800/1000] loss=0.0008445143 lr=0.000641 time=0.13s
+  Epoch [850/1000] loss=0.0008319232 lr=0.000388 time=0.13s
+  Epoch [900/1000] loss=0.0008443362 lr=0.000235 time=0.13s
+  Epoch [950/1000] loss=0.0008487905 lr=0.000142 time=0.13s
+  Epoch [1000/1000] loss=0.0008470951 lr=0.000086 time=0.14s
+
+======================================================================
+✅ Training completed!
+Total time: 131.60s (2.19 min)
+Final loss: 0.0008470951
+======================================================================
+
+======================================================================
+Training Stage Summary
+======================================================================
+Stage    Wavelengths (nm)               Epochs   Avg Loss     Time (s)  
+----------------------------------------------------------------------
+1        654                            1000     8.985486e-04 131.60    
+======================================================================
+
+✔ Training curves saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/training_analysis/loss_curve_layers4_multiwl_m55_1wl_sp0.0nm_ls300_4L_20261208_150031.png
+✔ Stage info saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/training_analysis/stage_info_layers4_20261208_150031.txt
+✔ Checkpoint saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/checkpoints/multiwl_4L_m55_1wl_654nm_sp0.0nm.pth
+✔ Phase masks saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/4L_1wl_654nm_sp0.0nm/phase_masks_4L_1wl_654nm.mat
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/4L_1wl_654nm_sp0.0nm/mask_4L_1wl_654nm_sp0.0nm_layer1.png
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/4L_1wl_654nm_sp0.0nm/mask_4L_1wl_654nm_sp0.0nm_layer2.png
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/4L_1wl_654nm_sp0.0nm/mask_4L_1wl_654nm_sp0.0nm_layer3.png
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/4L_1wl_654nm_sp0.0nm/mask_4L_1wl_654nm_sp0.0nm_layer4.png
+✔ Generated 4 phase mask PNGs -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/4L_1wl_654nm_sp0.0nm
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+✔ Prediction diagnostics (3) -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/prediction_viz/L4_20261208_150031
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 1 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode1_L4_mode1.png
+  ✔ mode 1 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode1_L4_mode1.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 2 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode2_L4_mode2.png
+  ✔ mode 2 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode2_L4_mode2.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 3 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode3_L4_mode3.png
+  ✔ mode 3 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode3_L4_mode3.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 4 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode4_L4_mode4.png
+  ✔ mode 4 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode4_L4_mode4.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 5 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode5_L4_mode5.png
+  ✔ mode 5 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode5_L4_mode5.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 6 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode6_L4_mode6.png
+  ✔ mode 6 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode6_L4_mode6.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 7 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode7_L4_mode7.png
+  ✔ mode 7 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode7_L4_mode7.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 8 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode8_L4_mode8.png
+  ✔ mode 8 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode8_L4_mode8.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 9 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode9_L4_mode9.png
+  ✔ mode 9 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode9_L4_mode9.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 10 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode10_L4_mode10.png
+  ✔ mode 10 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode10_L4_mode10.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 11 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode11_L4_mode11.png
+  ✔ mode 11 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode11_L4_mode11.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 12 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode12_L4_mode12.png
+  ✔ mode 12 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode12_L4_mode12.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 13 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode13_L4_mode13.png
+  ✔ mode 13 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode13_L4_mode13.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 14 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode14_L4_mode14.png
+  ✔ mode 14 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode14_L4_mode14.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 15 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode15_L4_mode15.png
+  ✔ mode 15 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode15_L4_mode15.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 16 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode16_L4_mode16.png
+  ✔ mode 16 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode16_L4_mode16.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 17 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode17_L4_mode17.png
+  ✔ mode 17 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode17_L4_mode17.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 18 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode18_L4_mode18.png
+  ✔ mode 18 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode18_L4_mode18.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 19 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode19_L4_mode19.png
+  ✔ mode 19 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode19_L4_mode19.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 20 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode20_L4_mode20.png
+  ✔ mode 20 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode20_L4_mode20.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 21 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode21_L4_mode21.png
+  ✔ mode 21 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode21_L4_mode21.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 22 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode22_L4_mode22.png
+  ✔ mode 22 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode22_L4_mode22.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 23 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode23_L4_mode23.png
+  ✔ mode 23 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode23_L4_mode23.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 24 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode24_L4_mode24.png
+  ✔ mode 24 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode24_L4_mode24.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 25 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode25_L4_mode25.png
+  ✔ mode 25 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode25_L4_mode25.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 26 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode26_L4_mode26.png
+  ✔ mode 26 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode26_L4_mode26.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 27 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode27_L4_mode27.png
+  ✔ mode 27 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode27_L4_mode27.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 28 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode28_L4_mode28.png
+  ✔ mode 28 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode28_L4_mode28.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 29 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode29_L4_mode29.png
+  ✔ mode 29 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode29_L4_mode29.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 30 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode30_L4_mode30.png
+  ✔ mode 30 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode30_L4_mode30.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 31 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode31_L4_mode31.png
+  ✔ mode 31 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode31_L4_mode31.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 32 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode32_L4_mode32.png
+  ✔ mode 32 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode32_L4_mode32.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 33 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode33_L4_mode33.png
+  ✔ mode 33 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode33_L4_mode33.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 34 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode34_L4_mode34.png
+  ✔ mode 34 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode34_L4_mode34.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 35 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode35_L4_mode35.png
+  ✔ mode 35 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode35_L4_mode35.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 36 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode36_L4_mode36.png
+  ✔ mode 36 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode36_L4_mode36.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 37 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode37_L4_mode37.png
+  ✔ mode 37 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode37_L4_mode37.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 38 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode38_L4_mode38.png
+  ✔ mode 38 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode38_L4_mode38.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 39 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode39_L4_mode39.png
+  ✔ mode 39 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode39_L4_mode39.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 40 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode40_L4_mode40.png
+  ✔ mode 40 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode40_L4_mode40.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 41 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode41_L4_mode41.png
+  ✔ mode 41 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode41_L4_mode41.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 42 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode42_L4_mode42.png
+  ✔ mode 42 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode42_L4_mode42.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 43 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode43_L4_mode43.png
+  ✔ mode 43 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode43_L4_mode43.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 44 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode44_L4_mode44.png
+  ✔ mode 44 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode44_L4_mode44.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 45 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode45_L4_mode45.png
+  ✔ mode 45 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode45_L4_mode45.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 46 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode46_L4_mode46.png
+  ✔ mode 46 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode46_L4_mode46.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 47 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode47_L4_mode47.png
+  ✔ mode 47 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode47_L4_mode47.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 48 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode48_L4_mode48.png
+  ✔ mode 48 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode48_L4_mode48.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 49 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode49_L4_mode49.png
+  ✔ mode 49 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode49_L4_mode49.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 50 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode50_L4_mode50.png
+  ✔ mode 50 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode50_L4_mode50.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 51 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode51_L4_mode51.png
+  ✔ mode 51 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode51_L4_mode51.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 52 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode52_L4_mode52.png
+  ✔ mode 52 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode52_L4_mode52.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 53 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode53_L4_mode53.png
+  ✔ mode 53 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode53_L4_mode53.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 54 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode54_L4_mode54.png
+  ✔ mode 54 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode54_L4_mode54.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 55 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode55_L4_mode55.png
+  ✔ mode 55 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L4_20261208_150031/propagation_multiwl_mode55_L4_mode55.mat
+
+================================================================================
+📊 Multi-Wavelength Comprehensive Metrics  [GROUP-AWARE]
+  mode_groups = [[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 32, 33, 34, 35], [36, 37, 38, 39, 40, 41, 42, 43, 44], [45, 46, 47, 48, 49, 50, 51, 52, 53, 54]]  (G=10)
+================================================================================
+
+======================================== Group Isolation ========================================
+  Mean: 7.83 dB
+    λ=654.0 nm: 7.83 dB
+
+======================================== Wavelength Isolation ========================================
+  Mean: inf dB
+    Mode 1: inf dB
+    Mode 2: inf dB
+    Mode 3: inf dB
+    Mode 4: inf dB
+    Mode 5: inf dB
+    Mode 6: inf dB
+    Mode 7: inf dB
+    Mode 8: inf dB
+    Mode 9: inf dB
+    Mode 10: inf dB
+    Mode 11: inf dB
+    Mode 12: inf dB
+    Mode 13: inf dB
+    Mode 14: inf dB
+    Mode 15: inf dB
+    Mode 16: inf dB
+    Mode 17: inf dB
+    Mode 18: inf dB
+    Mode 19: inf dB
+    Mode 20: inf dB
+    Mode 21: inf dB
+    Mode 22: inf dB
+    Mode 23: inf dB
+    Mode 24: inf dB
+    Mode 25: inf dB
+    Mode 26: inf dB
+    Mode 27: inf dB
+    Mode 28: inf dB
+    Mode 29: inf dB
+    Mode 30: inf dB
+    Mode 31: inf dB
+    Mode 32: inf dB
+    Mode 33: inf dB
+    Mode 34: inf dB
+    Mode 35: inf dB
+    Mode 36: inf dB
+    Mode 37: inf dB
+    Mode 38: inf dB
+    Mode 39: inf dB
+    Mode 40: inf dB
+    Mode 41: inf dB
+    Mode 42: inf dB
+    Mode 43: inf dB
+    Mode 44: inf dB
+    Mode 45: inf dB
+    Mode 46: inf dB
+    Mode 47: inf dB
+    Mode 48: inf dB
+    Mode 49: inf dB
+    Mode 50: inf dB
+    Mode 51: inf dB
+    Mode 52: inf dB
+    Mode 53: inf dB
+    Mode 54: inf dB
+    Mode 55: inf dB
+
+======================================== Target / All ROI ========================================
+  Mean ratio: 0.8502
+    Mode 1: 0.9245 (10.88 dB)
+    Mode 2: 0.9171 (10.44 dB)
+    Mode 3: 0.8882 (9.00 dB)
+    Mode 4: 0.8600 (7.88 dB)
+    Mode 5: 0.8856 (8.89 dB)
+    Mode 6: 0.8982 (9.45 dB)
+    Mode 7: 0.8938 (9.25 dB)
+    Mode 8: 0.8393 (7.18 dB)
+    Mode 9: 0.7796 (5.49 dB)
+    Mode 10: 0.8964 (9.37 dB)
+    Mode 11: 0.7368 (4.47 dB)
+    Mode 12: 0.8281 (6.83 dB)
+    Mode 13: 0.8184 (6.54 dB)
+    Mode 14: 0.6487 (2.66 dB)
+    Mode 15: 0.8128 (6.38 dB)
+    Mode 16: 0.6585 (2.85 dB)
+    Mode 17: 0.8706 (8.28 dB)
+    Mode 18: 0.8177 (6.52 dB)
+    Mode 19: 0.7837 (5.59 dB)
+    Mode 20: 0.7889 (5.72 dB)
+    Mode 21: 0.6739 (3.15 dB)
+    Mode 22: 0.8452 (7.37 dB)
+    Mode 23: 0.8315 (6.93 dB)
+    Mode 24: 0.8174 (6.51 dB)
+    Mode 25: 0.8179 (6.52 dB)
+    Mode 26: 0.8670 (8.14 dB)
+    Mode 27: 0.8425 (7.28 dB)
+    Mode 28: 0.8365 (7.09 dB)
+    Mode 29: 0.8568 (7.77 dB)
+    Mode 30: 0.8221 (6.65 dB)
+    Mode 31: 0.8913 (9.14 dB)
+    Mode 32: 0.7985 (5.98 dB)
+    Mode 33: 0.8572 (7.78 dB)
+    Mode 34: 0.8803 (8.66 dB)
+    Mode 35: 0.8677 (8.17 dB)
+    Mode 36: 0.8897 (9.07 dB)
+    Mode 37: 0.9143 (10.28 dB)
+    Mode 38: 0.9057 (9.83 dB)
+    Mode 39: 0.9115 (10.13 dB)
+    Mode 40: 0.9255 (10.94 dB)
+    Mode 41: 0.8549 (7.70 dB)
+    Mode 42: 0.8824 (8.75 dB)
+    Mode 43: 0.8621 (7.96 dB)
+    Mode 44: 0.8945 (9.28 dB)
+    Mode 45: 0.9117 (10.14 dB)
+    Mode 46: 0.9192 (10.56 dB)
+    Mode 47: 0.8722 (8.34 dB)
+    Mode 48: 0.9007 (9.58 dB)
+    Mode 49: 0.8977 (9.43 dB)
+    Mode 50: 0.8637 (8.02 dB)
+    Mode 51: 0.8855 (8.88 dB)
+    Mode 52: 0.8636 (8.02 dB)
+    Mode 53: 0.8114 (6.34 dB)
+    Mode 54: 0.8651 (8.07 dB)
+    Mode 55: 0.8770 (8.53 dB)
+
+======================================== Insertion Loss ========================================
+  Mean IL: 1.96 dB
+
+======================================== Joint ROI Metrics ========================================
+  Joint isolation (mean of channel dB): 7.83 dB
+  Maximum-port CT (mean of channel dB): -13.63 dB
+  Worst-channel CT: -7.77 dB
+  Worst input (mode, wavelength index): (np.int64(15), np.int64(0))
+
+======================================== SNR ========================================
+  Mean SNR: -2.17 dB
+
+======================================== Throughput ========================================
+  Mean: 0.6391
+================================================================================
+
+
+[4 layers] SNR=-2.17 dB, Mode Iso=7.83 dB, WL Iso=inf dB, IL=1.96 dB
+
+======================================== Amplitude Weight Error ========================================
+  Mode-group aware: True  (G=10, groups=[[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 32, 33, 34, 35], [36, 37, 38, 39, 40, 41, 42, 43, 44], [45, 46, 47, 48, 49, 50, 51, 52, 53, 54]])
+  Mean |Δamp|: 0.101020
+    λ index 0: 0.101020
+[4 layers] Amp Weight Err (mean over λ): 0.101020
+
+======================================================================
+Training D2NNModelMultiWL with 5 layers
+======================================================================
+
+======================================================================
+Multi-Wavelength Training (Balanced Strategy)
+======================================================================
+Training strategy: All wavelengths simultaneously
+Edge wavelength weighting: ENABLED
+
+Wavelength weights:
+  λ=654.0 nm: weight=1.00
+======================================================================
+
+  Epoch [1/1000] loss=0.0019809848 lr=1.970100 time=0.15s
+  Epoch [50/1000] loss=0.0013991921 lr=1.203962 time=0.15s
+  Epoch [100/1000] loss=0.0010144884 lr=0.728404 time=0.16s
+  Epoch [150/1000] loss=0.0009158768 lr=0.440689 time=0.15s
+  Epoch [200/1000] loss=0.0008489695 lr=0.266620 time=0.15s
+  Epoch [250/1000] loss=0.0008447470 lr=0.161306 time=0.15s
+  Epoch [300/1000] loss=0.0008303958 lr=0.097591 time=0.15s
+  Epoch [350/1000] loss=0.0008380018 lr=0.059043 time=0.15s
+  Epoch [400/1000] loss=0.0008243881 lr=0.035722 time=0.15s
+  Epoch [450/1000] loss=0.0008216388 lr=0.021612 time=0.15s
+  Epoch [500/1000] loss=0.0008026588 lr=0.013075 time=0.15s
+  Epoch [550/1000] loss=0.0008314045 lr=0.007911 time=0.15s
+  Epoch [600/1000] loss=0.0008217378 lr=0.004786 time=0.15s
+  Epoch [650/1000] loss=0.0008253211 lr=0.002896 time=0.15s
+  Epoch [700/1000] loss=0.0008137668 lr=0.001752 time=0.15s
+  Epoch [750/1000] loss=0.0008083391 lr=0.001060 time=0.15s
+  Epoch [800/1000] loss=0.0008162830 lr=0.000641 time=0.16s
+  Epoch [850/1000] loss=0.0008045405 lr=0.000388 time=0.15s
+  Epoch [900/1000] loss=0.0008078880 lr=0.000235 time=0.15s
+  Epoch [950/1000] loss=0.0008185928 lr=0.000142 time=0.15s
+  Epoch [1000/1000] loss=0.0008190376 lr=0.000086 time=0.15s
+
+======================================================================
+✅ Training completed!
+Total time: 151.06s (2.52 min)
+Final loss: 0.0008190376
+======================================================================
+
+======================================================================
+Training Stage Summary
+======================================================================
+Stage    Wavelengths (nm)               Epochs   Avg Loss     Time (s)  
+----------------------------------------------------------------------
+1        654                            1000     8.949419e-04 151.06    
+======================================================================
+
+✔ Training curves saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/training_analysis/loss_curve_layers5_multiwl_m55_1wl_sp0.0nm_ls300_5L_20261208_150805.png
+✔ Stage info saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/training_analysis/stage_info_layers5_20261208_150805.txt
+✔ Checkpoint saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/checkpoints/multiwl_5L_m55_1wl_654nm_sp0.0nm.pth
+✔ Phase masks saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/5L_1wl_654nm_sp0.0nm/phase_masks_5L_1wl_654nm.mat
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/5L_1wl_654nm_sp0.0nm/mask_5L_1wl_654nm_sp0.0nm_layer1.png
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/5L_1wl_654nm_sp0.0nm/mask_5L_1wl_654nm_sp0.0nm_layer2.png
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/5L_1wl_654nm_sp0.0nm/mask_5L_1wl_654nm_sp0.0nm_layer3.png
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/5L_1wl_654nm_sp0.0nm/mask_5L_1wl_654nm_sp0.0nm_layer4.png
+✔ Saved phase mask visualization -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/5L_1wl_654nm_sp0.0nm/mask_5L_1wl_654nm_sp0.0nm_layer5.png
+✔ Generated 5 phase mask PNGs -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/phase_masks/5L_1wl_654nm_sp0.0nm
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+/home/sychen/code/SLM_multi/mainfor6_wl_mg.py:772: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+✔ Prediction diagnostics (3) -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/prediction_viz/L5_20261208_150805
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 1 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode1_L5_mode1.png
+  ✔ mode 1 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode1_L5_mode1.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 2 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode2_L5_mode2.png
+  ✔ mode 2 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode2_L5_mode2.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 3 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode3_L5_mode3.png
+  ✔ mode 3 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode3_L5_mode3.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 4 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode4_L5_mode4.png
+  ✔ mode 4 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode4_L5_mode4.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 5 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode5_L5_mode5.png
+  ✔ mode 5 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode5_L5_mode5.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 6 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode6_L5_mode6.png
+  ✔ mode 6 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode6_L5_mode6.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 7 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode7_L5_mode7.png
+  ✔ mode 7 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode7_L5_mode7.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 8 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode8_L5_mode8.png
+  ✔ mode 8 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode8_L5_mode8.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 9 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode9_L5_mode9.png
+  ✔ mode 9 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode9_L5_mode9.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 10 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode10_L5_mode10.png
+  ✔ mode 10 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode10_L5_mode10.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 11 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode11_L5_mode11.png
+  ✔ mode 11 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode11_L5_mode11.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 12 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode12_L5_mode12.png
+  ✔ mode 12 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode12_L5_mode12.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 13 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode13_L5_mode13.png
+  ✔ mode 13 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode13_L5_mode13.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 14 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode14_L5_mode14.png
+  ✔ mode 14 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode14_L5_mode14.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 15 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode15_L5_mode15.png
+  ✔ mode 15 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode15_L5_mode15.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 16 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode16_L5_mode16.png
+  ✔ mode 16 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode16_L5_mode16.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 17 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode17_L5_mode17.png
+  ✔ mode 17 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode17_L5_mode17.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 18 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode18_L5_mode18.png
+  ✔ mode 18 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode18_L5_mode18.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 19 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode19_L5_mode19.png
+  ✔ mode 19 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode19_L5_mode19.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 20 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode20_L5_mode20.png
+  ✔ mode 20 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode20_L5_mode20.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 21 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode21_L5_mode21.png
+  ✔ mode 21 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode21_L5_mode21.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 22 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode22_L5_mode22.png
+  ✔ mode 22 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode22_L5_mode22.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 23 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode23_L5_mode23.png
+  ✔ mode 23 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode23_L5_mode23.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 24 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode24_L5_mode24.png
+  ✔ mode 24 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode24_L5_mode24.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 25 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode25_L5_mode25.png
+  ✔ mode 25 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode25_L5_mode25.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 26 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode26_L5_mode26.png
+  ✔ mode 26 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode26_L5_mode26.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 27 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode27_L5_mode27.png
+  ✔ mode 27 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode27_L5_mode27.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 28 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode28_L5_mode28.png
+  ✔ mode 28 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode28_L5_mode28.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 29 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode29_L5_mode29.png
+  ✔ mode 29 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode29_L5_mode29.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 30 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode30_L5_mode30.png
+  ✔ mode 30 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode30_L5_mode30.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 31 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode31_L5_mode31.png
+  ✔ mode 31 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode31_L5_mode31.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 32 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode32_L5_mode32.png
+  ✔ mode 32 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode32_L5_mode32.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 33 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode33_L5_mode33.png
+  ✔ mode 33 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode33_L5_mode33.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 34 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode34_L5_mode34.png
+  ✔ mode 34 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode34_L5_mode34.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 35 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode35_L5_mode35.png
+  ✔ mode 35 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode35_L5_mode35.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 36 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode36_L5_mode36.png
+  ✔ mode 36 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode36_L5_mode36.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 37 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode37_L5_mode37.png
+  ✔ mode 37 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode37_L5_mode37.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 38 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode38_L5_mode38.png
+  ✔ mode 38 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode38_L5_mode38.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 39 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode39_L5_mode39.png
+  ✔ mode 39 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode39_L5_mode39.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 40 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode40_L5_mode40.png
+  ✔ mode 40 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode40_L5_mode40.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 41 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode41_L5_mode41.png
+  ✔ mode 41 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode41_L5_mode41.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 42 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode42_L5_mode42.png
+  ✔ mode 42 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode42_L5_mode42.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 43 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode43_L5_mode43.png
+  ✔ mode 43 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode43_L5_mode43.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 44 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode44_L5_mode44.png
+  ✔ mode 44 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode44_L5_mode44.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 45 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode45_L5_mode45.png
+  ✔ mode 45 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode45_L5_mode45.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 46 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode46_L5_mode46.png
+  ✔ mode 46 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode46_L5_mode46.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 47 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode47_L5_mode47.png
+  ✔ mode 47 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode47_L5_mode47.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 48 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode48_L5_mode48.png
+  ✔ mode 48 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode48_L5_mode48.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 49 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode49_L5_mode49.png
+  ✔ mode 49 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode49_L5_mode49.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 50 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode50_L5_mode50.png
+  ✔ mode 50 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode50_L5_mode50.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 51 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode51_L5_mode51.png
+  ✔ mode 51 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode51_L5_mode51.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 52 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode52_L5_mode52.png
+  ✔ mode 52 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode52_L5_mode52.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 53 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode53_L5_mode53.png
+  ✔ mode 53 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode53_L5_mode53.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 54 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode54_L5_mode54.png
+  ✔ mode 54 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode54_L5_mode54.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 55 slices -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode55_L5_mode55.png
+  ✔ mode 55 .mat   -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/propagation_slices/L5_20261208_150805/propagation_multiwl_mode55_L5_mode55.mat
+
+================================================================================
+📊 Multi-Wavelength Comprehensive Metrics  [GROUP-AWARE]
+  mode_groups = [[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 32, 33, 34, 35], [36, 37, 38, 39, 40, 41, 42, 43, 44], [45, 46, 47, 48, 49, 50, 51, 52, 53, 54]]  (G=10)
+================================================================================
+
+======================================== Group Isolation ========================================
+  Mean: 7.37 dB
+    λ=654.0 nm: 7.37 dB
+
+======================================== Wavelength Isolation ========================================
+  Mean: inf dB
+    Mode 1: inf dB
+    Mode 2: inf dB
+    Mode 3: inf dB
+    Mode 4: inf dB
+    Mode 5: inf dB
+    Mode 6: inf dB
+    Mode 7: inf dB
+    Mode 8: inf dB
+    Mode 9: inf dB
+    Mode 10: inf dB
+    Mode 11: inf dB
+    Mode 12: inf dB
+    Mode 13: inf dB
+    Mode 14: inf dB
+    Mode 15: inf dB
+    Mode 16: inf dB
+    Mode 17: inf dB
+    Mode 18: inf dB
+    Mode 19: inf dB
+    Mode 20: inf dB
+    Mode 21: inf dB
+    Mode 22: inf dB
+    Mode 23: inf dB
+    Mode 24: inf dB
+    Mode 25: inf dB
+    Mode 26: inf dB
+    Mode 27: inf dB
+    Mode 28: inf dB
+    Mode 29: inf dB
+    Mode 30: inf dB
+    Mode 31: inf dB
+    Mode 32: inf dB
+    Mode 33: inf dB
+    Mode 34: inf dB
+    Mode 35: inf dB
+    Mode 36: inf dB
+    Mode 37: inf dB
+    Mode 38: inf dB
+    Mode 39: inf dB
+    Mode 40: inf dB
+    Mode 41: inf dB
+    Mode 42: inf dB
+    Mode 43: inf dB
+    Mode 44: inf dB
+    Mode 45: inf dB
+    Mode 46: inf dB
+    Mode 47: inf dB
+    Mode 48: inf dB
+    Mode 49: inf dB
+    Mode 50: inf dB
+    Mode 51: inf dB
+    Mode 52: inf dB
+    Mode 53: inf dB
+    Mode 54: inf dB
+    Mode 55: inf dB
+
+======================================== Target / All ROI ========================================
+  Mean ratio: 0.8405
+    Mode 1: 0.9076 (9.92 dB)
+    Mode 2: 0.9104 (10.07 dB)
+    Mode 3: 0.9308 (11.29 dB)
+    Mode 4: 0.8890 (9.03 dB)
+    Mode 5: 0.8804 (8.67 dB)
+    Mode 6: 0.8523 (7.61 dB)
+    Mode 7: 0.8999 (9.54 dB)
+    Mode 8: 0.8361 (7.08 dB)
+    Mode 9: 0.8236 (6.69 dB)
+    Mode 10: 0.8751 (8.45 dB)
+    Mode 11: 0.8186 (6.54 dB)
+    Mode 12: 0.7918 (5.80 dB)
+    Mode 13: 0.8116 (6.34 dB)
+    Mode 14: 0.7810 (5.52 dB)
+    Mode 15: 0.7859 (5.65 dB)
+    Mode 16: 0.7311 (4.34 dB)
+    Mode 17: 0.8448 (7.36 dB)
+    Mode 18: 0.7854 (5.63 dB)
+    Mode 19: 0.7965 (5.93 dB)
+    Mode 20: 0.7532 (4.85 dB)
+    Mode 21: 0.7547 (4.88 dB)
+    Mode 22: 0.8208 (6.61 dB)
+    Mode 23: 0.8484 (7.48 dB)
+    Mode 24: 0.7668 (5.17 dB)
+    Mode 25: 0.8120 (6.35 dB)
+    Mode 26: 0.8311 (6.92 dB)
+    Mode 27: 0.8082 (6.25 dB)
+    Mode 28: 0.8602 (7.89 dB)
+    Mode 29: 0.8205 (6.60 dB)
+    Mode 30: 0.8728 (8.37 dB)
+    Mode 31: 0.8510 (7.57 dB)
+    Mode 32: 0.8566 (7.76 dB)
+    Mode 33: 0.8042 (6.14 dB)
+    Mode 34: 0.8535 (7.65 dB)
+    Mode 35: 0.8015 (6.06 dB)
+    Mode 36: 0.8746 (8.43 dB)
+    Mode 37: 0.8909 (9.12 dB)
+    Mode 38: 0.8713 (8.31 dB)
+    Mode 39: 0.8642 (8.04 dB)
+    Mode 40: 0.8610 (7.92 dB)
+    Mode 41: 0.8433 (7.31 dB)
+    Mode 42: 0.8549 (7.70 dB)
+    Mode 43: 0.8548 (7.70 dB)
+    Mode 44: 0.8710 (8.29 dB)
+    Mode 45: 0.8753 (8.46 dB)
+    Mode 46: 0.8842 (8.83 dB)
+    Mode 47: 0.8154 (6.45 dB)
+    Mode 48: 0.8610 (7.92 dB)
+    Mode 49: 0.8514 (7.58 dB)
+    Mode 50: 0.8183 (6.54 dB)
+    Mode 51: 0.8572 (7.78 dB)
+    Mode 52: 0.8424 (7.28 dB)
+    Mode 53: 0.8797 (8.64 dB)
+    Mode 54: 0.8135 (6.40 dB)
+    Mode 55: 0.8738 (8.40 dB)
+
+======================================== Insertion Loss ========================================
+  Mean IL: 1.94 dB
+
+======================================== Joint ROI Metrics ========================================
+  Joint isolation (mean of channel dB): 7.37 dB
+  Maximum-port CT (mean of channel dB): -12.26 dB
+  Worst-channel CT: -9.06 dB
+  Worst input (mode, wavelength index): (np.int64(15), np.int64(0))
+
+======================================== SNR ========================================
+  Mean SNR: -1.96 dB
+
+======================================== Throughput ========================================
+  Mean: 0.6424
+================================================================================
+
+
+[5 layers] SNR=-1.96 dB, Mode Iso=7.37 dB, WL Iso=inf dB, IL=1.94 dB
+
+======================================== Amplitude Weight Error ========================================
+  Mode-group aware: True  (G=10, groups=[[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 32, 33, 34, 35], [36, 37, 38, 39, 40, 41, 42, 43, 44], [45, 46, 47, 48, 49, 50, 51, 52, 53, 54]])
+  Mean |Δamp|: 0.076724
+    λ index 0: 0.076724
+[5 layers] Amp Weight Err (mean over λ): 0.076724
+
+======================================================================
+All training completed!
+======================================================================
+✔ Core metrics summary -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/metrics_analysis/core_metrics_summary_20261208_151708.png
+  ✔ SNR line chart saved
+  ✔ Same-λ Mode Isolation line chart saved
+  ✔ Same-Mode WL Isolation line chart saved
+  ✔ Target/All ROI Isolation line chart saved
+  ✔ Insertion Loss line chart saved
+  ✔ Amplitude Weight Error line chart saved
+  ✔ Amplitude Weight Error per-λ heatmap saved
+✔ MultiWL metrics figures saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/metrics_analysis/L1
+✔ MultiWL metrics data (.mat) -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/metrics_analysis/L1/multiwl_metrics_L1_20261208_151708.mat
+✔ MultiWL metrics figures saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/metrics_analysis/L2
+✔ MultiWL metrics data (.mat) -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/metrics_analysis/L2/multiwl_metrics_L2_20261208_151708.mat
+✔ MultiWL metrics figures saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/metrics_analysis/L3
+✔ MultiWL metrics data (.mat) -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/metrics_analysis/L3/multiwl_metrics_L3_20261208_151708.mat
+✔ MultiWL metrics figures saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/metrics_analysis/L4
+✔ MultiWL metrics data (.mat) -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/metrics_analysis/L4/multiwl_metrics_L4_20261208_151708.mat
+✔ MultiWL metrics figures saved -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/metrics_analysis/L5
+✔ MultiWL metrics data (.mat) -> results/55modes/1wl_654.0nm_base0_ls300_out400_modegroup10_grid2x5_centered_sp40_20261208_144338/metrics_analysis/L5/multiwl_metrics_L5_20261208_151708.mat
+  ✔ Group Isolation line chart saved
+
+✅ All outputs saved successfully!

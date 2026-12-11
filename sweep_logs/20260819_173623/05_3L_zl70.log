@@ -1,0 +1,187 @@
+# CMD: /home/sychen/anaconda3/envs/odnn/bin/python mainfor6_wl.py
+# ENV: D2NN_CONFIG_PATH=/home/sychen/code/SLM_multi/sweep_configs/20260819_173623/05_3L_zl70.json
+# START: 2026-08-19T17:56:16.819786
+
+/home/sychen/code/SLM_multi/mainfor6_wl.py:660: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+/home/sychen/code/SLM_multi/mainfor6_wl.py:660: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+/home/sychen/code/SLM_multi/mainfor6_wl.py:660: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  fig.tight_layout(rect=[0, 0.02, 1, 0.96])
+Using Device: cuda:4
+★ Wavelengths (3): [1530.     1549.     1567.9999] nm | start=1530 nm | spacing=19 nm | base_idx=0
+★ Wavelengths: [1530.     1549.     1567.9999] nm, spacing=19 nm, count=3
+★ Loaded config from: /home/sychen/code/SLM_multi/sweep_configs/20260819_173623/05_3L_zl70.json
+★ Config keys: ['num_modes', 'num_layers_list', 'field_size', 'layer_size', 'out_size', 'pixel_size_um', 'padding_ratio', 'padding_ratio_out', 'margin_ratio', 'circle_focus_radius', 'circle_detectsize', 'phase_option', 'label_pattern_mode', 'wl_start_nm', 'wl_spacing_nm', 'wl_count', 'base_wavelength_idx', 'training_dataset_mode', 'evaluation_mode', 'num_superposition_train_samples', 'epochs', 'lr', 'lr_gamma', 'batch_size', 'name', 'z_input_to_first_um', 'z_layers_um', 'z_prop_um']
+★ RUN_ROOT = results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621
+Loaded modes shape: (25, 25, 103) dtype: complex64
+
+============================================================
+Generating MultiWL Labels: 6 modes × 3 wavelengths = 18 labels
+============================================================
+✔ Debug label layout saved -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/debug_multiwl_labels.png
+✔ Generated 18 evaluation regions
+✔ No overlap between evaluation regions
+✔ Overlap debug plot -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/detection_region_debug/multiwl_overlap_20260819_175622.png
+
+======================================================================
+Training D2NNModelMultiWL with 3 layers
+======================================================================
+
+======================================================================
+Multi-Wavelength Training (Balanced Strategy)
+======================================================================
+Training strategy: All wavelengths simultaneously
+Edge wavelength weighting: ENABLED
+
+Wavelength weights:
+  λ=1530.0 nm: weight=1.00
+  λ=1549.0 nm: weight=1.00
+  λ=1568.0 nm: weight=1.00
+======================================================================
+
+  Epoch [1/1000] loss=0.0020245997 lr=1.970100 time=0.57s
+  Epoch [50/1000] loss=0.0016037661 lr=1.203962 time=0.41s
+  Epoch [100/1000] loss=0.0015445771 lr=0.728404 time=0.39s
+  Epoch [150/1000] loss=0.0015241457 lr=0.440689 time=0.38s
+  Epoch [200/1000] loss=0.0015144714 lr=0.266620 time=0.03s
+  Epoch [250/1000] loss=0.0015091836 lr=0.161306 time=0.03s
+  Epoch [300/1000] loss=0.0015062831 lr=0.097591 time=0.19s
+  Epoch [350/1000] loss=0.0015046475 lr=0.059043 time=0.10s
+  Epoch [400/1000] loss=0.0015036761 lr=0.035722 time=0.03s
+  Epoch [450/1000] loss=0.0015030976 lr=0.021612 time=0.26s
+  Epoch [500/1000] loss=0.0015027532 lr=0.013075 time=0.03s
+  Epoch [550/1000] loss=0.0015025466 lr=0.007911 time=0.27s
+  Epoch [600/1000] loss=0.0015024225 lr=0.004786 time=0.27s
+  Epoch [650/1000] loss=0.0015023476 lr=0.002896 time=0.03s
+  Epoch [700/1000] loss=0.0015023024 lr=0.001752 time=0.07s
+  Epoch [750/1000] loss=0.0015022750 lr=0.001060 time=0.26s
+  Epoch [800/1000] loss=0.0015022585 lr=0.000641 time=0.41s
+  Epoch [850/1000] loss=0.0015022485 lr=0.000388 time=0.35s
+  Epoch [900/1000] loss=0.0015022425 lr=0.000235 time=0.15s
+  Epoch [950/1000] loss=0.0015022388 lr=0.000142 time=0.03s
+  Epoch [1000/1000] loss=0.0015022366 lr=0.000086 time=0.03s
+
+======================================================================
+✅ Training completed!
+Total time: 185.32s (3.09 min)
+Final loss: 0.0015022366
+======================================================================
+
+======================================================================
+Training Stage Summary
+======================================================================
+Stage    Wavelengths (nm)               Epochs   Avg Loss     Time (s)  
+----------------------------------------------------------------------
+1        1530, 1549, 1568               1000     1.520175e-03 185.32    
+======================================================================
+
+✔ Training curves saved -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/training_analysis/loss_curve_layers3_multiwl_m6_3wl_sp19.0nm_ls140_3L_20260819_175622.png
+✔ Stage info saved -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/training_analysis/stage_info_layers3_20260819_175622.txt
+✔ Checkpoint saved -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/checkpoints/multiwl_3L_m6_3wl_1530nm_sp19.0nm.pth
+✔ Phase masks saved -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/phase_masks/3L_3wl_1530nm_sp19.0nm/phase_masks_3L_3wl_1530nm.mat
+✔ Saved phase mask visualization -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/phase_masks/3L_3wl_1530nm_sp19.0nm/mask_3L_3wl_1530nm_sp19.0nm_layer1.png
+✔ Saved phase mask visualization -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/phase_masks/3L_3wl_1530nm_sp19.0nm/mask_3L_3wl_1530nm_sp19.0nm_layer2.png
+✔ Saved phase mask visualization -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/phase_masks/3L_3wl_1530nm_sp19.0nm/mask_3L_3wl_1530nm_sp19.0nm_layer3.png
+✔ Generated 3 phase mask PNGs -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/phase_masks/3L_3wl_1530nm_sp19.0nm
+✔ Prediction diagnostics (3) -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/prediction_viz/L3_20260819_175622
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 1 slices -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/propagation_slices/L3_20260819_175622/propagation_multiwl_mode1_L3_mode1.png
+  ✔ mode 1 .mat   -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/propagation_slices/L3_20260819_175622/propagation_multiwl_mode1_L3_mode1.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 2 slices -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/propagation_slices/L3_20260819_175622/propagation_multiwl_mode2_L3_mode2.png
+  ✔ mode 2 .mat   -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/propagation_slices/L3_20260819_175622/propagation_multiwl_mode2_L3_mode2.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 3 slices -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/propagation_slices/L3_20260819_175622/propagation_multiwl_mode3_L3_mode3.png
+  ✔ mode 3 .mat   -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/propagation_slices/L3_20260819_175622/propagation_multiwl_mode3_L3_mode3.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 4 slices -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/propagation_slices/L3_20260819_175622/propagation_multiwl_mode4_L3_mode4.png
+  ✔ mode 4 .mat   -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/propagation_slices/L3_20260819_175622/propagation_multiwl_mode4_L3_mode4.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 5 slices -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/propagation_slices/L3_20260819_175622/propagation_multiwl_mode5_L3_mode5.png
+  ✔ mode 5 .mat   -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/propagation_slices/L3_20260819_175622/propagation_multiwl_mode5_L3_mode5.mat
+    [verify] max |I_slices - I_model| = 0.00e+00 (✔ MATCH)
+  ✔ mode 6 slices -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/propagation_slices/L3_20260819_175622/propagation_multiwl_mode6_L3_mode6.png
+  ✔ mode 6 .mat   -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/propagation_slices/L3_20260819_175622/propagation_multiwl_mode6_L3_mode6.mat
+
+================================================================================
+📊 Multi-Wavelength Comprehensive Metrics
+================================================================================
+
+======================================== Mode Isolation ========================================
+  Mean Mode Isolation: 14.67 dB
+  Per-wavelength mean:
+    λ=1530.0 nm: 14.31 dB
+    λ=1549.0 nm: 14.98 dB
+    λ=1568.0 nm: 14.72 dB
+  Per-(mode, wavelength) matrix (dB):
+  Mode\λ(nm)   1530.0   1549.0   1568.0
+  Mode   1      15.35    14.14    14.44
+  Mode   2      15.05    14.66    15.38
+  Mode   3      13.61    15.35    15.55
+  Mode   4      15.93    17.76    17.73
+  Mode   5      15.33    17.20    16.21
+  Mode   6      10.57    10.78     9.02
+
+======================================== Wavelength Isolation ========================================
+  Mean Wavelength Isolation: 5.12 dB
+  Per-mode mean:
+    Mode 1: 5.02 dB
+    Mode 2: 4.77 dB
+    Mode 3: 5.79 dB
+    Mode 4: 6.13 dB
+    Mode 5: 5.45 dB
+    Mode 6: 3.56 dB
+
+======================================== Target / All ROI ========================================
+  Mean Target/All ROI ratio: 0.7420 (4.59 dB)
+    Mode 1: 0.7424 (4.60 dB)
+    Mode 2: 0.7308 (4.34 dB)
+    Mode 3: 0.7708 (5.27 dB)
+    Mode 4: 0.7906 (5.77 dB)
+    Mode 5: 0.7641 (5.10 dB)
+    Mode 6: 0.6531 (2.75 dB)
+
+======================================== Insertion Loss ========================================
+  Mean IL: 3.18 dB
+    Mode 1: 3.17 dB
+    Mode 2: 3.12 dB
+    Mode 3: 2.89 dB
+    Mode 4: 3.10 dB
+    Mode 5: 3.18 dB
+    Mode 6: 3.62 dB
+
+======================================== SNR ========================================
+  Mean SNR: -0.10 dB
+
+======================================== Throughput ========================================
+  Mean: 0.4815
+================================================================================
+
+
+[3 layers] SNR=-0.10 dB, Mode Iso=14.67 dB, WL Iso=5.12 dB, IL=3.18 dB
+
+======================================== Amplitude Weight Error ========================================
+  Mean |Δamp| across all wavelengths: 0.101532
+    λ index 0: 0.091613
+    λ index 1: 0.106393
+    λ index 2: 0.106589
+[3 layers] Amp Weight Err (mean over λ): 0.101532
+
+======================================================================
+All training completed!
+======================================================================
+✔ Core metrics summary -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/metrics_analysis/core_metrics_summary_20260819_180115.png
+  ✔ SNR line chart saved
+  ✔ Same-λ Mode Isolation line chart saved
+  ✔ Same-Mode WL Isolation line chart saved
+  ✔ Target/All ROI Isolation line chart saved
+  ✔ Insertion Loss line chart saved
+  ✔ Amplitude Weight Error line chart saved
+  ✔ Amplitude Weight Error per-λ heatmap saved
+✔ MultiWL metrics figures saved -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/metrics_analysis/L3
+✔ MultiWL metrics data (.mat) -> results/6modes/3wl_1530.0nm_sp19.0nm_base0_ls140_out_200_zp400um_z70um_zfirst300umpr0.5_c5_mr0.10_20260819_175621/metrics_analysis/L3/multiwl_metrics_L3_20260819_180115.mat
+
+✅ All outputs saved successfully!
+
+# END: 2026-08-19T18:01:26.351533
