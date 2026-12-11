@@ -1,0 +1,177 @@
+{
+  "analysis_scope": "Numerical phase-quantization robustness with no modulo/remainder for positive bit depths; not a physical 0--2*pi SLM simulation.",
+  "quantization_convention": "bit_depth=0 keeps the raw checkpoint phase exactly; bit_depth>0 uses round(phase / (2*pi/2**bits)) * (2*pi/2**bits), with no wrapping.",
+  "checkpoint": "/home/sychen/code/SLM_multi/results/0deployment/1wl_654.0nm_sp198.0nm_base0_ls285_out_500_zp130000um_z44774um_pr0.5_c15_mr0.15_20260916_134007/checkpoints/multiwl_2L_m6_1wl_654nm_sp198.0nm.pth",
+  "mat_file": "/home/sychen/code/SLM_multi/data/mmf_6modes_GRIN_141_PD1.20.mat",
+  "device": "cuda:7",
+  "wavelengths_nm": [
+    653.9999389648438
+  ],
+  "amplitude_wavelength_indices": [
+    0
+  ],
+  "amplitude_error_definition": "Mean absolute error between the L2-normalized square-root ROI-energy vector and the ideal one-hot mode vector, averaged over input modes and selected wavelengths.",
+  "diagnostic_comparison": [
+    {
+      "case": "raw-float",
+      "phase_error_mean_rad_vs_raw": 0.0,
+      "phase_error_max_rad_vs_raw": 0.0,
+      "snr_db": -5.01152426674812,
+      "mode_isolation_db": 9.61228360465577,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 1.0509877220351915,
+      "amplitude_error": 0.12348773791847001,
+      "optical_efficiency": 0.26799160961235047
+    },
+    {
+      "case": "wrapped-float",
+      "phase_error_mean_rad_vs_raw": 4.910128622674399,
+      "phase_error_max_rad_vs_raw": 37.69911193847656,
+      "snr_db": -5.011524289335491,
+      "mode_isolation_db": 9.612283525320139,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 1.050987710873075,
+      "amplitude_error": 0.12348773965259789,
+      "optical_efficiency": 0.26799160528797633
+    },
+    {
+      "case": "8-bit-no-wrap",
+      "phase_error_mean_rad_vs_raw": 0.00612693016626847,
+      "phase_error_max_rad_vs_raw": 0.012271881103515625,
+      "snr_db": -5.012464394372909,
+      "mode_isolation_db": 9.6121984789979,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 1.0511566787999362,
+      "amplitude_error": 0.12349299327857162,
+      "optical_efficiency": 0.2679538881712759
+    }
+  ],
+  "results": [
+    {
+      "bit_depth": 0,
+      "phase_levels": 0,
+      "phase_step_rad": 0.0,
+      "phase_step_deg": 0.0,
+      "phase_error_mean_rad": 0.0,
+      "phase_error_max_rad": 0.0,
+      "snr_db": -5.01152426674812,
+      "mode_isolation_db": 9.61228360465577,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 1.0509877220351915,
+      "amplitude_error": 0.12348773791847001,
+      "optical_efficiency": 0.26799160961235047
+    },
+    {
+      "bit_depth": 1,
+      "phase_levels": 2,
+      "phase_step_rad": 3.141592653589793,
+      "phase_step_deg": 180.0,
+      "phase_error_mean_rad": 0.7480844892704185,
+      "phase_error_max_rad": 1.5707931518554688,
+      "snr_db": -12.416071676333411,
+      "mode_isolation_db": 5.674538587967702,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 2.123576466263584,
+      "amplitude_error": 0.1902736723174673,
+      "optical_efficiency": 0.06943558696071837
+    },
+    {
+      "bit_depth": 2,
+      "phase_levels": 4,
+      "phase_step_rad": 1.5707963267948966,
+      "phase_step_deg": 90.0,
+      "phase_error_mean_rad": 0.3931458314370033,
+      "phase_error_max_rad": 0.7853909730911255,
+      "snr_db": -6.791451251897578,
+      "mode_isolation_db": 8.786983612903734,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 1.4221786677295591,
+      "amplitude_error": 0.13604377742841314,
+      "optical_efficiency": 0.19725472588246826
+    },
+    {
+      "bit_depth": 3,
+      "phase_levels": 8,
+      "phase_step_rad": 0.7853981633974483,
+      "phase_step_deg": 45.0,
+      "phase_error_mean_rad": 0.19669317069550843,
+      "phase_error_max_rad": 0.392697811126709,
+      "snr_db": -5.459206283156342,
+      "mode_isolation_db": 9.41503799685322,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 1.1488257187319684,
+      "amplitude_error": 0.1262894192432511,
+      "optical_efficiency": 0.2487085960180074
+    },
+    {
+      "bit_depth": 4,
+      "phase_levels": 16,
+      "phase_step_rad": 0.39269908169872414,
+      "phase_step_deg": 22.5,
+      "phase_error_mean_rad": 0.09826260879889191,
+      "phase_error_max_rad": 0.1963481903076172,
+      "snr_db": -5.131601840644634,
+      "mode_isolation_db": 9.54748000865844,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 1.0768596482796704,
+      "amplitude_error": 0.12452756424905154,
+      "optical_efficiency": 0.2628024310073728
+    },
+    {
+      "bit_depth": 5,
+      "phase_levels": 32,
+      "phase_step_rad": 0.19634954084936207,
+      "phase_step_deg": 11.25,
+      "phase_error_mean_rad": 0.04907352869715048,
+      "phase_error_max_rad": 0.098175048828125,
+      "snr_db": -5.038718781547424,
+      "mode_isolation_db": 9.610608259760442,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 1.0585591609892084,
+      "amplitude_error": 0.12351072411397063,
+      "optical_efficiency": 0.2667422161927232
+    },
+    {
+      "bit_depth": 6,
+      "phase_levels": 64,
+      "phase_step_rad": 0.09817477042468103,
+      "phase_step_deg": 5.625,
+      "phase_error_mean_rad": 0.024553679097678693,
+      "phase_error_max_rad": 0.0490870475769043,
+      "snr_db": -5.019869601339737,
+      "mode_isolation_db": 9.6104327389924,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 1.0520710731700265,
+      "amplitude_error": 0.12353977342422591,
+      "optical_efficiency": 0.26761050475457854
+    },
+    {
+      "bit_depth": 7,
+      "phase_levels": 128,
+      "phase_step_rad": 0.04908738521234052,
+      "phase_step_deg": 2.8125,
+      "phase_error_mean_rad": 0.012263742562345397,
+      "phase_error_max_rad": 0.02454352378845215,
+      "snr_db": -5.01243793254685,
+      "mode_isolation_db": 9.611575461039124,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 1.0516338622348644,
+      "amplitude_error": 0.12349842652861386,
+      "optical_efficiency": 0.2679610683881451
+    },
+    {
+      "bit_depth": 8,
+      "phase_levels": 256,
+      "phase_step_rad": 0.02454369260617026,
+      "phase_step_deg": 1.40625,
+      "phase_error_mean_rad": 0.00612693016626847,
+      "phase_error_max_rad": 0.012271881103515625,
+      "snr_db": -5.012464394372909,
+      "mode_isolation_db": 9.6121984789979,
+      "wavelength_isolation_db": Infinity,
+      "insertion_loss_db": 1.0511566787999362,
+      "amplitude_error": 0.12349299327857162,
+      "optical_efficiency": 0.2679538881712759
+    }
+  ]
+}

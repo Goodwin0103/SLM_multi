@@ -86,13 +86,13 @@ else:
 
 
 #%% data generation (lightfield)
-field_size = 25 #the field size in eigenmodes_OM4 is 50 pixels
+field_size = 110 #the field size in eigenmodes_OM4 is 50 pixels
 layer_size_options = [110]  # layer canvas size sweep
 run_layer_size_sweep = False  # toggle to run a sweep before the legacy single run
 layer_size = layer_size_options[0]
 num_data = 1000 # options: 1. random datas 2.eigenmodes
-num_modes = 6 #default: take first N modes from the 103-mode file
-num_modes_sweep_options = [6]
+num_modes = 10 #default: take first N modes from the 103-mode file
+num_modes_sweep_options = [10]
 circle_focus_radius = 5 # radius when using uniform circular detectors
 circle_detectsize = 10  # durchmeter (/2)
 eigenmode_focus_radius = 12.5  # radius when using eigenmode patterns
@@ -253,8 +253,8 @@ _METRICS_LOG = Path(__file__).parent / "frontend" / "logs" / "metrics.jsonl"
 
 #%% 从 .mat 载入 (H, W, M) 的复数模场
 max_modes_needed = max([num_modes] + num_modes_sweep_options)
-_mat_file_path = _cli.mat_file if _cli.mat_file else 'mmf_6modes_25_PD_1.15.mat'
-eigenmodes_OM4 = load_complex_modes_from_mat(
+_mat_file_path = _cli.mat_file if _cli.mat_file else 'mmf_10modes_GRIN_110_PD1.05.mat'
+eigenmodes_OM4, mode_info = load_complex_modes_from_mat(
     _mat_file_path,
     key='modes_field'
 )
@@ -397,7 +397,7 @@ train_loader = DataLoader(
     generator=g,                # 固定打乱
    
 )
-superposition_eval_ctx: dict | None = None
+superposition_eval_ctx: dict 
 if evaluation_mode == "eigenmode":
     test_dataset = train_dataset
     test_tensor_data = train_tensor_data
@@ -1015,7 +1015,7 @@ for num_layer in num_layer_option:
         #     )
         #     print(f"   z/energy (first slices): {preview}")
 
-    mode_triptych_records: list[dict[str, str | int]] = []
+    mode_triptych_records: list[dict[int]] = []
     if evaluation_mode == "eigenmode":
         triptych_dir = Path("results/mode_triptychs")
         mode_tag = f"layers{num_layer}_m{num_modes}_{timestamp_tag}"

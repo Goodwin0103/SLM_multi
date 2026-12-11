@@ -1,0 +1,44 @@
+Using Device: cuda:0
+★ Wavelengths (2): [1530.     1567.9999] nm | start=1530 nm | spacing=38 nm | base_idx=1
+★ Wavelengths: [1530.     1567.9999] nm, spacing=38 nm, count=2
+★ Loaded config from: train_configs/55mode_1wl_654_modegroup10_grid2x5_20261208_144218.json
+★ Config keys: ['num_modes', 'num_layers_list', 'field_size', 'layer_size', 'out_size', 'pixel_size_um', 'padding_ratio', 'padding_ratio_out', 'margin_ratio', 'circle_focus_radius', 'circle_detectsize', 'phase_option', 'label_pattern_mode', 'z_layers_um', 'z_prop_um', 'z_input_to_first_um', 'wl_start_nm', 'wl_spacing_nm', 'wl_count', 'base_wavelength_idx', 'training_dataset_mode', 'evaluation_mode', 'epochs', 'lr', 'lr_gamma', 'batch_size', 'output_dir', 'use_modegroup_label', 'mode_groups', 'modegroup_radius_per_wl', 'modegroup_grid_shape']
+★ RUN_ROOT = results/55modes/1wl_654.0nm_base0_ls300_out400_mr0.20_modegroup10_grid2x5_20261208_144218
+★ MODE_GROUPS enabled: [[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 32, 33, 34, 35], [36, 37, 38, 39, 40, 41, 42, 43, 44], [45, 46, 47, 48, 49, 50, 51, 52, 53, 54]] | radius_per_wl=[10]
+Loaded modes shape: (128, 128, 55) dtype: complex64
+
+============================================================
+Generating MultiWL Labels: 55 modes × 1 wavelengths = 55 labels
+USE_MODEGROUP_LABEL = True
+============================================================
+★ Using MODE-GROUP labels: groups = [[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 32, 33, 34, 35], [36, 37, 38, 39, 40, 41, 42, 43, 44], [45, 46, 47, 48, 49, 50, 51, 52, 53, 54]] | r_per_wl = [10]
+✔ ModeGroup label layout -> results/55modes/1wl_654.0nm_base0_ls300_out400_mr0.20_modegroup10_grid2x5_20261208_144218/debug_modegroup_labels.png
+✔ Generated 55 evaluation regions
+✔ Generated 55 evaluation regions
+⚠ Detection regions overlap: 3600 pixels (max 10.0)
+✔ Overlap debug plot -> results/55modes/1wl_654.0nm_base0_ls300_out400_mr0.20_modegroup10_grid2x5_20261208_144218/detection_region_debug/multiwl_overlap_20261208_144224.png
+
+======================================================================
+Training D2NNModelMultiWL with 1 layers
+======================================================================
+
+======================================================================
+Multi-Wavelength Training (Balanced Strategy)
+======================================================================
+Training strategy: All wavelengths simultaneously
+Edge wavelength weighting: ENABLED
+
+Wavelength weights:
+  λ=654.0 nm: weight=1.00
+======================================================================
+
+  Epoch [1/1000] loss=0.0019793222 lr=1.970100 time=0.24s
+  Epoch [50/1000] loss=0.0018886378 lr=1.203962 time=0.14s
+  Epoch [100/1000] loss=0.0018754806 lr=0.728404 time=0.13s
+  Epoch [150/1000] loss=0.0018660094 lr=0.440689 time=0.11s
+  Epoch [200/1000] loss=0.0018609940 lr=0.266620 time=0.10s
+  Epoch [250/1000] loss=0.0018641710 lr=0.161306 time=0.11s
+  Epoch [300/1000] loss=0.0018609614 lr=0.097591 time=0.09s
+  Epoch [350/1000] loss=0.0018473305 lr=0.059043 time=0.10s
+  Epoch [400/1000] loss=0.0018597670 lr=0.035722 time=0.18s
+  Epoch [450/1000] loss=0.0018574744 lr=0.021612 time=0.11s

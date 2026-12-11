@@ -148,7 +148,7 @@ def plot_propagated_field_padded(
     plot: bool = False, # 需要拼图可视化时 True
     kmax: int = 12,     # 最多显示切片数
     ncols: int = 5,     # 拼图列数
-    save_path: str | None = None,
+    save_path: str,
     mode: str = "intensity",  # "intensity" 或 "amplitude"
     dpi: int = 300,
     cmap: str = "turbo",         
@@ -446,7 +446,7 @@ def save_to_mat_light_plus(
     E_camera=None,           # (H,W) complex64，最终到相机面的场（
     sample_stacks_kmax=20,   
     save_amplitude_only=False,
-    meta: dict | None = None,
+    meta: dict,
 ):
     mdict = {}
     mdict["temp_model"] = np.asarray(temp_model_stack, dtype=np.float32)

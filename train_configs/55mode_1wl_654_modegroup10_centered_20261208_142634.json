@@ -1,0 +1,116 @@
+{
+  "num_modes": 55,
+  "num_layers_list": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "field_size": 128,
+  "layer_size": 300,
+  "out_size": 400,
+  "pixel_size_um": 8.0,
+  "padding_ratio": 0.5,
+  "padding_ratio_out": 0.5,
+  "margin_ratio": 0.2,
+  "circle_focus_radius": 10,
+  "circle_detectsize": 25,
+  "phase_option": 4,
+  "label_pattern_mode": "circle",
+  "z_layers_um": 45700,
+  "z_prop_um": 130000,
+  "z_input_to_first_um": 91500,
+  "wl_start_nm": 654,
+  "wl_spacing_nm": 0,
+  "wl_count": 1,
+  "base_wavelength_idx": 0,
+  "training_dataset_mode": "eigenmode",
+  "evaluation_mode": "eigenmode",
+  "epochs": 1000,
+  "lr": 1.99,
+  "lr_gamma": 0.99,
+  "batch_size": 16,
+  "output_dir": "results/55modes/1wl_654.0nm_base0_ls300_out400_mr0.20_modegroup10_centered_20261208_142634",
+  "use_modegroup_label": true,
+  "mode_groups": [
+    [
+      0
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      3,
+      4,
+      5
+    ],
+    [
+      6,
+      7,
+      8,
+      9
+    ],
+    [
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    [
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ],
+    [
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    [
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    [
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54
+    ]
+  ],
+  "modegroup_radius_per_wl": [
+    10
+  ]
+}

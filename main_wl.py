@@ -60,7 +60,7 @@ print("Using Device:", device)
 # ============================================================
 field_size = 25
 layer_size = 110
-num_modes = 3
+num_modes = 6
 
 circle_focus_radius = 5
 circle_detectsize = 10
@@ -77,7 +77,7 @@ num_superposition_train_samples = 100
 superposition_eval_seed = 20240116
 superposition_train_seed = 20240115
 
-num_layer_option = [1, 2, 3, 4, 5]
+num_layer_option = [3, 4, 5, 6]
 # num_layer_option = [7 ]
 
 # SLM
@@ -87,7 +87,8 @@ z_prop = 20e-2
 z_input_to_first = 0
 
 # wavelengths (MultiWL)
-wavelengths = np.array([532e-9, 650e-9], dtype=np.float32)
+# wavelengths = np.array([532e-9, 650e-9], dtype=np.float32)
+wavelengths = np.array([1550e-9], dtype=np.float32)
 # wavelengths = np.array([1530e-9, 1540e-9, 1550e-9, 1560e-9], dtype=np.float32)
 # wavelengths = np.array([1530e-9, 1535e-9, 1540e-9], dtype=np.float32)
 # wavelengths = np.array([1530e-9, 1535e-9, 1540e-9, 1545e-9, 1550e-9, 1555e-9, 1560e-9, 1565e-9], dtype=np.float32)
@@ -108,7 +109,7 @@ padding_ratio = 0.5
 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 # 格式: 20260226_143052
 
-RUN_ROOT = Path(f"results/eigenmode/532_650_base_{base_wavelength_idx}_weighted_{timestamp}")
+RUN_ROOT = Path(f"results/eigenmode/1550_base_{base_wavelength_idx}_weighted_{timestamp}")
 RUN_ROOT.mkdir(parents=True, exist_ok=True)
 
 # prediction viz samples

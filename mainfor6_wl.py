@@ -3,6 +3,7 @@ import json
 import math
 import os
 os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
+from typing import Optional
 
 import random
 import time
@@ -56,7 +57,9 @@ from odnn_training_eval import (
 from odnn_multiwl_metrices import (
     evaluate_multiwl_comprehensive_metrics,
     plot_and_save_multiwl_metrics,
+    evaluate_amplitude_error_multiwl,   # ★ 新增
 )
+
 from odnn_processing import prepare_sample, pad_field_to_layer  # ★ 添加 pad_field_to_layer
 
 # ============================================================
@@ -73,16 +76,13 @@ torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
 torch.use_deterministic_algorithms(True)
 
-device = torch.device("cuda:0") if torch.cuda.is_available() else torch.device("cpu")
-print("Using Device:", device)
+
 
 
 # ============================================================
 # Parameters
 # ============================================================
-field_size = 176
-layer_size = 300
-num_modes = 2
+
 
 circle_focus_radius = 5
 circle_detectsize = 10
@@ -99,22 +99,31 @@ num_superposition_train_samples = 100
 superposition_eval_seed = 20240116
 superposition_train_seed = 20240115
 
-num_layer_option = [1, 2, 3, 4]
 
-# SLM
-z_layers = 45e-3
-pixel_size = 12.5e-6
-z_prop = 20e-2
-z_input_to_first = 0
-out_size = 600
-padding_ratio_out = 0.5
+
+device = torch.device("cuda:0") if torch.cuda.is_available() else torch.device("cpu")
+print("Using Device:", device)
+field_size = 25
+# layer_size = 110
+# out_size = 150
+layer_size = 100
+out_size = 100
+num_modes = 6
+pixel_size = 1e-6
+z_input_to_first = 40e-6  # 40 μm # 新增：输入面到第一层的传播距离
+z_layers   = 40e-6        # 原 47.571e-3  -> 40 μm
+z_prop     = 120e-6        # 原 16.74e-2   -> 60 μm plus 40（最后一层到相机）
+margin_ratio = 0.1
+num_layer_option = [3,4,5]
+padding_ratio_out = 1.0
+
 
 # ============================================================
 # Wavelengths (MultiWL) — 起始波长 + 间隔 + 数量
 # ============================================================
-wl_start_nm = 1550       # 起始波长 (nm)
-wl_spacing_nm = 0.5         # 波长间隔 (nm)
-wl_count = 2                # 波长数量
+wl_start_nm = 1530       # 起始波长 (nm)
+wl_spacing_nm = 38         # 波长间隔 (nm)
+wl_count = 2               # 波长数量
 base_wavelength_idx = 0     # 基准波长索引
 
 wavelengths = (wl_start_nm + np.arange(wl_count) * wl_spacing_nm).astype(np.float32) * 1e-9
@@ -132,38 +141,56 @@ print(f"★ Wavelengths: {wavelengths*1e9} nm, spacing={wl_spacing_nm} nm, count
 phase_option = 4
 label_pattern_mode = "circle"
 show_detection_overlap_debug = True
-margin_ratio = 0.2
+
+label_config: Optional[dict] = None
 
 # train hyperparams
 epochs = 1000
 lr = 1.99
 lr_gamma = 0.99
 padding_ratio = 0.5
-
+# padding_ratio_out = 0.5
 # prediction viz samples
 num_pred_diag_samples = 3
 num_superposition_visual_samples = 2
 
 
-# ============================================================
-# frontend config override (--config + --mat_file)
-# ============================================================
 _p = argparse.ArgumentParser(add_help=False)
 _p.add_argument("--config",     type=str, default=None)
 _p.add_argument("--mat_file",   type=str, default=None)
 _p.add_argument("--output_dir", type=str, default=None)
 _cli, _ = _p.parse_known_args()
 
+# ============================================================
+# 支持两种配置传入方式:
+#   1. CLI: --config <path.json>
+#   2. Env: D2NN_CONFIG_PATH=<path.json>
+# ============================================================
 _cfg: dict = {}
-if _cli.config:
-    with open(_cli.config) as _f:
-        _cfg = json.load(_f)
+_cfg_source = None
 
+# 优先 CLI (更明确),其次环境变量
+if _cli.config:
+    _cfg_source = _cli.config
+elif os.environ.get("D2NN_CONFIG_PATH"):
+    _cfg_source = os.environ["D2NN_CONFIG_PATH"]
+
+if _cfg_source and Path(_cfg_source).exists():
+    with open(_cfg_source) as _f:
+        _cfg = json.load(_f)
+    print(f"★ Loaded config from: {_cfg_source}")
+    print(f"★ Config keys: {list(_cfg.keys())}")
+elif _cfg_source:
+    print(f"⚠ Config file not found: {_cfg_source}")
+else:
+    print("★ No config provided, using script defaults")
+
+# ---- config-driven overrides (仅在有 config 时才覆盖) ----
 if _cfg:
     field_size            = int(_cfg.get("field_size",            field_size))
     layer_size            = int(_cfg.get("layer_size",            layer_size))
     out_size              = int(_cfg.get("out_size",              out_size))
-    padding_ratio_out     = float(_cfg.get("padding_ratio_out",     padding_ratio_out))
+    padding_ratio_out     = float(_cfg.get("padding_ratio_out",   padding_ratio_out))
     num_modes             = int(_cfg.get("num_modes",             num_modes))
     batch_size            = int(_cfg.get("batch_size",            batch_size))
     epochs                = int(_cfg.get("epochs",                epochs))
@@ -174,10 +201,10 @@ if _cfg:
     z_prop                = float(_cfg.get("z_prop_um",           z_prop * 1e6))     * 1e-6
     z_input_to_first      = float(_cfg.get("z_input_to_first_um", z_input_to_first * 1e6)) * 1e-6
     pixel_size            = float(_cfg.get("pixel_size_um",       pixel_size * 1e6)) * 1e-6
-    wl_start_nm   = float(_cfg.get("wl_start_nm", wl_start_nm))
-    wl_spacing_nm = float(_cfg.get("wl_spacing_nm", wl_spacing_nm))
-    wl_count      = int(_cfg.get("wl_count", wl_count))
-    wavelengths   = (wl_start_nm + np.arange(wl_count) * wl_spacing_nm).astype(np.float32) * 1e-9
+    wl_start_nm           = float(_cfg.get("wl_start_nm",         wl_start_nm))
+    wl_spacing_nm         = float(_cfg.get("wl_spacing_nm",       wl_spacing_nm))
+    wl_count              = int(_cfg.get("wl_count",              wl_count))
+    wavelengths           = (wl_start_nm + np.arange(wl_count) * wl_spacing_nm).astype(np.float32) * 1e-9
     L                     = int(len(wavelengths))
     base_wavelength_idx   = int(_cfg.get("base_wavelength_idx",   base_wavelength_idx))
     training_dataset_mode = str(_cfg.get("training_dataset_mode", training_dataset_mode))
@@ -186,45 +213,47 @@ if _cfg:
     label_pattern_mode    = str(_cfg.get("label_pattern_mode",    label_pattern_mode))
     circle_focus_radius   = int(_cfg.get("circle_focus_radius",   circle_focus_radius))
     margin_ratio          = float(_cfg.get("margin_ratio",        margin_ratio))
-    circle_detectsize     = int(_cfg.get("circle_detectsize",   circle_detectsize))
-    label_config          = _cfg.get("label_config", None)  # New: from Dataset & Label Designer
-    num_layers_list_cfg   = _cfg.get("num_layers_list", num_layer_option)
+    circle_detectsize     = int(_cfg.get("circle_detectsize",     circle_detectsize))
+
+    num_layers_list_cfg = _cfg.get("num_layers_list", num_layer_option)
     if isinstance(num_layers_list_cfg, list):
         num_layer_option = [int(x) for x in num_layers_list_cfg]
     elif isinstance(num_layers_list_cfg, (int, float)):
         num_layer_option = [int(num_layers_list_cfg)]
     else:
         num_layer_option = [int(_cfg.get("num_layers", num_layer_option[0]))]
-    if _cli.output_dir:
-        RUN_ROOT = Path(_cli.output_dir)
-        RUN_ROOT.mkdir(parents=True, exist_ok=True)
-    elif _cfg.get("output_dir"):
-        RUN_ROOT = Path(_cfg["output_dir"])
-        RUN_ROOT.mkdir(parents=True, exist_ok=True)
-    else:
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        RUN_ROOT = Path(
-            f"results/"
-            f"{num_modes}modes/"
-            f"{L}wl_{wl_start_nm:.1f}nm_sp{wl_spacing_nm:.1f}nm_"
-            f"base{base_wavelength_idx}_"
-            f"ls{layer_size}_out_{out_size}_zp{z_prop*1e3:.0f}mm_z{z_layers*1e3:.1f}mm_"
-            f"pr{padding_ratio}_c{circle_focus_radius}_"
-            f"{timestamp}"
-        )
-        RUN_ROOT.mkdir(parents=True, exist_ok=True)
 
-# metrics log path for frontend monitoring
-if _cli.output_dir or _cfg.get("output_dir"):
-    _METRICS_LOG = RUN_ROOT / "logs" / "metrics_wl.jsonl"
-    _METRICS_LOG.parent.mkdir(parents=True, exist_ok=True)
-    _METRICS_LOG.write_text("")
-    _train_log = RUN_ROOT / "logs" / "training_wl.log"
+# label_config 也可以在 config 里给（不给就是 None）
+label_config = _cfg.get("label_config", None) if _cfg else None
+
+# ============================================================
+# ★ RUN_ROOT 计算：无论有没有 config 都必须执行
+# ============================================================
+if _cli.output_dir:
+    RUN_ROOT = Path(_cli.output_dir)
+elif _cfg.get("output_dir"):
+    RUN_ROOT = Path(_cfg["output_dir"])
 else:
-    _METRICS_LOG = Path(__file__).resolve().parent / "frontend" / "logs" / "metrics_wl.jsonl"
-    _METRICS_LOG.parent.mkdir(parents=True, exist_ok=True)
-    _METRICS_LOG.write_text("")
-    _train_log = Path(__file__).resolve().parent / "frontend" / "logs" / "training_wl.log"
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    RUN_ROOT = Path(
+        f"results/"
+        f"{num_modes}modes/"
+        f"{L}wl_{wl_start_nm:.1f}nm_sp{wl_spacing_nm:.1f}nm_"
+        f"base{base_wavelength_idx}_"
+        f"ls{layer_size}_out_{out_size}_zp{z_prop*1e6:.0f}um_z{z_layers*1e6:.0f}um_zfirst{z_input_to_first*1e6:.0f}um"
+        f"pr{padding_ratio}_c{circle_focus_radius}_mr{margin_ratio:.2f}_"
+        f"{timestamp}"
+    )
+RUN_ROOT.mkdir(parents=True, exist_ok=True)
+print(f"★ RUN_ROOT = {RUN_ROOT}")
+
+# ============================================================
+# metrics log for frontend monitoring
+# ============================================================
+_METRICS_LOG = RUN_ROOT / "logs" / "metrics_wl.jsonl"
+_METRICS_LOG.parent.mkdir(parents=True, exist_ok=True)
+_METRICS_LOG.write_text("")
+_train_log = RUN_ROOT / "logs" / "training_wl.log"
 
 # ============================================================
 # 多波长标签生成函数
@@ -252,8 +281,14 @@ def generate_detector_patterns_multiwl(
     avail_y = H - 2 * margin_y
     band_h = avail_y / max(num_wavelengths, 1)
     band_w = W - 2 * margin_x
-    ncols = max(1, min(total_per_wl, int(np.ceil(np.sqrt(total_per_wl * band_w / max(band_h, 1))))))
-    nrows = int(np.ceil(total_per_wl / ncols))
+    ncols = num_modes
+    nrows = 1
+    grid_shape = _cfg.get("label_grid_shape")
+    if grid_shape is not None:
+        nrows, ncols = map(int, grid_shape)
+        if nrows < 1 or ncols < 1 or nrows * ncols != num_modes:
+            raise ValueError("label_grid_shape must contain exactly num_modes positions")
+
 
     centers = []
     for mode_idx in range(num_modes):
@@ -669,7 +704,8 @@ def build_mode_context(base_modes: np.ndarray, num_modes: int) -> dict:
 # ============================================================
 # Load eigenmodes
 # ============================================================
-_mat_path = _cli.mat_file if _cli.mat_file else "mmf_10modes_GRIN_176_PD1.2.mat"
+# _mat_path = _cli.mat_file if _cli.mat_file else "mmf_10modes_GRIN_110_PD1.05.mat"
+_mat_path = _cli.mat_file if _cli.mat_file else "mmf_103modes_25_PD_1.2.mat"
 eigenmodes_OM4, _mode_info = load_complex_modes_from_mat(_mat_path, key="modes_field")
 print("Loaded modes shape:", eigenmodes_OM4.shape, "dtype:", eigenmodes_OM4.dtype)
 
@@ -1099,6 +1135,37 @@ for pass_idx, num_layer in enumerate(num_layer_option, start=1):
     )
 
     # ============================================================
+    # ★ Amplitude Weight Error (与 mainfor6_super.py 一致的口径)
+    # ============================================================
+    # 优先用 superposition 测试集; 如果 evaluation_mode 已是 superposition 就直接复用
+    if evaluation_mode == "superposition":
+        amp_err_test_ds = test_datasets_per_wl[0]
+    else:
+        _sup_datasets, _ = build_superposition_dataset_multiwl(
+            num_superposition_eval_samples, superposition_eval_seed
+        )
+        amp_err_test_ds = _sup_datasets[0]
+
+    amp_err_metrics = evaluate_amplitude_error_multiwl(
+        model,
+        amp_err_test_ds,
+        evaluation_regions,
+        device=device,
+        num_modes=num_modes,
+        num_wavelengths=L,
+        batch_size=batch_size,
+    )
+    comp_metrics["amp_err_per_wl"]        = amp_err_metrics["amp_err_per_wl"]
+    comp_metrics["amp_err_mean"]          = amp_err_metrics["amp_err_mean"]
+    comp_metrics["amp_err_per_sample_wl"] = amp_err_metrics["amp_err_per_sample_wl"]
+    comprehensive_metrics_per_layer[int(num_layer)] = comp_metrics
+
+    print(
+        f"[{num_layer} layers] Amp Weight Err (mean over λ): "
+        f"{amp_err_metrics['amp_err_mean']:.6f}"
+    )
+
+    # ============================================================
     # Group Isolation (mode_groups label)
     # ============================================================
     if label_config and label_config.get("label_type") == "mode_groups":
@@ -1138,6 +1205,7 @@ for pass_idx, num_layer in enumerate(num_layer_option, start=1):
                 "mode_isolation_db_mean": float(comp_metrics["mode_isolation_db_mean"]),
                 "target_all_roi_ratio_mean": float(comp_metrics["target_all_roi_ratio_mean"]),
                 "throughput_mean": float(np.mean(comp_metrics["throughput_per_mode"])),
+                "amp_err_mean": float(comp_metrics.get("amp_err_mean", float("nan"))),  # ★ 新增
             }) + "\n")
     except Exception as _e:
         print(f"WARN: write summary_metrics_wl.jsonl failed: {_e}")
@@ -1173,6 +1241,10 @@ else:
         for nl in sorted_layers
     ])
     il_arr = np.array([comprehensive_metrics_per_layer[nl]["insertion_loss_db_mean"] for nl in sorted_layers])
+    amp_err_mean_arr = np.array([
+        comprehensive_metrics_per_layer[nl].get("amp_err_mean", np.nan)
+        for nl in sorted_layers
+    ])
 
     # ---- 5-panel 汇总图 ----
     fig, axes = plt.subplots(2, 3, figsize=(16, 9))
@@ -1354,6 +1426,55 @@ else:
     plt.close(fig)
     print(f"  ✔ Insertion Loss line chart saved")
 
+
+    # 6. Amplitude Weight Error
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    ax.plot(layer_counts, amp_err_mean_arr, marker="D", color="tab:brown",
+            linewidth=2, markersize=8)
+    ax.set_xlabel("Number of Layers", fontsize=12)
+    ax.set_ylabel(r"Mean $|\Delta \mathrm{amp}|$", fontsize=12)
+    ax.set_title("Amplitude Weight Error vs. Layer Count\n"
+                 r"$\overline{|a_{true} - a_{pred}|}$ (L2-normalized, over superposition set, avg over $\lambda$)",
+                 fontsize=11)
+    ax.set_xticks(layer_counts); ax.grid(True, alpha=0.3, linestyle="--")
+    for x, y in zip(layer_counts, amp_err_mean_arr):
+        if np.isfinite(y):
+            ax.annotate(f"{y:.4f}", (x, y), textcoords="offset points",
+                        xytext=(0, 10), ha="center", fontsize=10, color="tab:brown")
+    fig.tight_layout()
+    fig.savefig(metrics_dir / f"metric_amp_err_{tag}.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print(f"  ✔ Amplitude Weight Error line chart saved")
+
+    # 6b. Amplitude Weight Error per-wavelength heatmap
+    amp_err_per_wl_stack = np.stack([
+        comprehensive_metrics_per_layer[nl].get(
+            "amp_err_per_wl", np.full(L, np.nan)
+        ) for nl in sorted_layers
+    ], axis=0)   # (num_layer_settings, L)
+
+    fig, ax = plt.subplots(figsize=(max(6, L * 1.2), max(3.5, len(sorted_layers) * 0.6)))
+    im = ax.imshow(amp_err_per_wl_stack, cmap="viridis", aspect="auto")
+    ax.set_xticks(range(L))
+    ax.set_xticklabels([f"{w*1e9:.0f}" for w in wavelengths], rotation=45)
+    ax.set_yticks(range(len(sorted_layers)))
+    ax.set_yticklabels([f"{nl}L" for nl in sorted_layers])
+    ax.set_xlabel("Wavelength (nm)")
+    ax.set_ylabel("Layers")
+    ax.set_title(r"Amplitude Weight Error per $\lambda$ per Layer-Count")
+    for i in range(len(sorted_layers)):
+        for j in range(L):
+            v = amp_err_per_wl_stack[i, j]
+            if np.isfinite(v):
+                ax.text(j, i, f"{v:.3f}", ha="center", va="center",
+                        color="white" if v > np.nanmean(amp_err_per_wl_stack) else "black",
+                        fontsize=9)
+    fig.colorbar(im, ax=ax, label=r"$|\Delta \mathrm{amp}|$")
+    fig.tight_layout()
+    fig.savefig(metrics_dir / f"metric_amp_err_per_wl_{tag}.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print(f"  ✔ Amplitude Weight Error per-λ heatmap saved")
+
     # ---- 每个 num_layer 单独保存详细可视化和 .mat ----
     for nl in sorted_layers:
         m = comprehensive_metrics_per_layer[nl]
@@ -1376,7 +1497,10 @@ else:
         "target_all_roi_db_mean": target_all_roi_db_arr,
         # insertion loss
         "insertion_loss_db_mean": il_arr,
+        # ★ amplitude weight error
+        "amp_err_mean":   amp_err_mean_arr,
+        "amp_err_per_wl": amp_err_per_wl_stack,   # (num_layer_settings, L)
     })
-    print(f"✔ Metrics .mat saved")
+
 
 print("\n✅ All outputs saved successfully!")
